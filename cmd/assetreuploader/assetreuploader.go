@@ -13,7 +13,7 @@ import (
 	"github.com/kartFr/Asset-Reuploader/internal/roblox"
 )
 
-var Version = "1.4.0"
+var Version = "1.5.0"
 
 var (
 	cookieFile = config.Get("cookie_file")
@@ -60,7 +60,7 @@ func main() {
 	ensureAPIKey()
 
 	host := strings.TrimSpace(config.Get("host"))
-	fmt.Println("CassFr " + Version + " started on port " + port + ". Waiting to start reuploading.")
+	fmt.Println("AntFr " + Version + " started on port " + port + ". Waiting to start reuploading.")
 	if loopbackOnly(host) {
 		fmt.Println("Listening on this device only.")
 	} else {

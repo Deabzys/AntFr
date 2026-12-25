@@ -267,10 +267,10 @@ func TestSettingsEndpointRejectsOutsideRequests(t *testing.T) {
 	if code := send(nil); code != http.StatusForbidden {
 		t.Fatalf("missing header should be 403, got %d", code)
 	}
-	if code := send(map[string]string{"X-CassFr": "1", "Origin": "https://evil.example"}); code != http.StatusForbidden {
+	if code := send(map[string]string{"X-AntFr": "1", "Origin": "https://evil.example"}); code != http.StatusForbidden {
 		t.Fatalf("foreign origin should be 403, got %d", code)
 	}
-	if code := send(map[string]string{"X-CassFr": "1"}); code != http.StatusOK {
+	if code := send(map[string]string{"X-AntFr": "1"}); code != http.StatusOK {
 		t.Fatalf("valid request should be 200, got %d", code)
 	}
 
@@ -281,7 +281,7 @@ func TestSettingsEndpointRejectsOutsideRequests(t *testing.T) {
 
 	bad := strings.NewReader(`{"preset":"custom","infoRateStart":900,"infoRateMax":100,"animationRateStart":10,"animationRateMax":20,"animationConcurrency":5,"animationParallelBatch":5,"pollMs":500}`)
 	req, _ := http.NewRequest("POST", srv.URL+"/settings", bad)
-	req.Header.Set("X-CassFr", "1")
+	req.Header.Set("X-AntFr", "1")
 	res, _ := http.DefaultClient.Do(req)
 	res.Body.Close()
 	if res.StatusCode != http.StatusBadRequest {

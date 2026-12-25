@@ -1,5 +1,5 @@
 --!strict
--- Where the CassFr program lives. By default it is this computer ("localhost"),
+-- Where the AntFr program lives. By default it is this computer ("localhost"),
 -- but the Host setting lets a phone or tablet point at another device that runs it.
 local Endpoint = {}
 
@@ -9,7 +9,7 @@ export type Endpoint = {
 	label: string, -- "localhost" or the host, for messages
 }
 
-local TOKEN_HEADER = "X-CassFr-Token"
+local TOKEN_HEADER = "X-AntFr-Token"
 
 local function clean(value: any): string
 	if type(value) ~= "string" then return "" end

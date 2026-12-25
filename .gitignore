@@ -1,3 +1,10 @@
-sourcemap.json
+# Secrets and files the program writes while running
 api-key.txt
 cookie.txt
+antfr-progress.json
+Output_*.json
+
+# Builds
+dist/
+*.exe
+sourcemap.json

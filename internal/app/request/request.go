@@ -7,19 +7,19 @@ import (
 )
 
 type RawRequest struct {
-	PlaceID         int64   `json:"placeId"`
-	CreatorID       int64   `json:"creatorId"`
-	IDs             []int64 `json:"ids"`
-	DefaultPlaceIDs []int64 `json:"defaultPlaceIds"`
-	PluginVersion   string  `json:"pluginVersion"`
-	AssetType       string  `json:"assetType"`
-	ExportJSON      bool    `json:"exportJSON"`
-	IsGroup         bool    `json:"isGroup"`
-	ChunkIndex      int     `json:"chunkIndex"`
-	ChunkCount      int     `json:"chunkCount"`
-	ChunkSizes      []int   `json:"chunkSizes"`
-	TotalIDs        int     `json:"totalIds"`
-	AnimationConvert string `json:"animationConvert"`
+	PlaceID          int64   `json:"placeId"`
+	CreatorID        int64   `json:"creatorId"`
+	IDs              []int64 `json:"ids"`
+	DefaultPlaceIDs  []int64 `json:"defaultPlaceIds"`
+	PluginVersion    string  `json:"pluginVersion"`
+	AssetType        string  `json:"assetType"`
+	ExportJSON       bool    `json:"exportJSON"`
+	IsGroup          bool    `json:"isGroup"`
+	ChunkIndex       int     `json:"chunkIndex"`
+	ChunkCount       int     `json:"chunkCount"`
+	ChunkSizes       []int   `json:"chunkSizes"`
+	TotalIDs         int     `json:"totalIds"`
+	AnimationConvert string  `json:"animationConvert"`
 }
 
 type Request struct {

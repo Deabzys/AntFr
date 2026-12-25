@@ -19,7 +19,7 @@ type Store struct {
 	lastFlush time.Time
 }
 
-var Global = New("cassfr-progress.json")
+var Global = New("antfr-progress.json")
 
 func New(path string) *Store {
 	return &Store{path: path, data: make(map[string]map[int64]int64)}

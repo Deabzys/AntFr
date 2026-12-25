@@ -40,9 +40,9 @@ func isBrowser(r *http.Request) bool {
 }
 
 func serve(c *roblox.Client) error {
-	progress.Global.SetVersion("CassFr " + Version)
+	progress.Global.SetVersion("AntFr " + Version)
 	if err := checkpoint.Global.Load(); err != nil {
-		color.Error.Println("Could not read cassfr-progress.json, saved progress will not be used: ", err)
+		color.Error.Println("Could not read antfr-progress.json, saved progress will not be used: ", err)
 	}
 
 	host := strings.TrimSpace(config.Get("host"))
@@ -63,6 +63,9 @@ func serve(c *roblox.Client) error {
 	}
 
 	handler := withAccessControl(token, newMux(c, assets.NewReuploadHandlerWithType, openDashboard))
+	if token == "" {
+		handler = withLocalGuard(handler)
+	}
 	required, optional := listenAddrs(host, port)
 
 	primary, err := net.Listen("tcp", required)

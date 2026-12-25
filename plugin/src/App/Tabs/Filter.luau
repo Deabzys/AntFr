@@ -1,68 +1,55 @@
 --!strict
+local PlaceList = require("../PlaceList")
 local UiLibrary = require("../../UiLibrary")
 
 local MarketplaceService = game:GetService("MarketplaceService")
 
+local PLACE_ASSET_TYPE = 9
+
 return function(ui: UiLibrary.Ui, plugin: Plugin)
-	local tab = ui:CreateTab("Filter")
-        local placeList
+	local tab = ui:CreateTab("Ferramentas", "Filtros", "Define onde procurar IDs, além dos próprios objetos de animação, som e mesh.")
 
-    _G.getPlaceList = function(): { number } -- guys im so sorry im just so drained :sob: will be back at full on v2.0.0, forgive me for _G use... I wont forgive myself
-        local placesListValues = placeList:Get()
-        local list = table.create(#placesListValues)
-        for _, value in placesListValues do
-            table.insert(list, tonumber(value))
-        end
-        return list :: { number }
-    end
-	
-	local split1 = tab:CreateSplit()
-    split1:CreateToggle("Search string values", function(state)
-        plugin:SetSetting("StrVals", state)
-    end, plugin:GetSetting("StrVals"))
-    split1:CreateToggle("Search scripts", function(state)
-        plugin:SetSetting("Scripts", state)
-    end, plugin:GetSetting("Scripts"))
-    
-    local split2 = tab:CreateSplit()
-    split2:CreateToggle("Search int/number values", function(state)
-        plugin:SetSetting("NumVals", state)
-    end, plugin:GetSetting("NumVals"))
+	tab:Heading("Procurar IDs em")
+	for _, option in {
+		{ setting = "Scripts", text = "Scripts" },
+		{ setting = "StrVals", text = "StringValues" },
+		{ setting = "NumVals", text = "IntValues e NumberValues" },
+	} do
+		tab:Toggle(option.text, plugin:GetSetting(option.setting) == true, function(state)
+			plugin:SetSetting(option.setting, state)
+		end)
+	end
 
-    placeList = tab:CreateList()
+	tab:Heading("Lugares de origem")
+	tab:Note("Alguns assets só baixam a partir do jogo original. Jogos públicos do criador são achados sozinhos. Se um asset falhar, adicione aqui o ID do lugar dele.")
 
-	local placeInput = placeList:AddInput("Place Id", function(input)
-		local placeId = tonumber(input)
-        local success, productInfo = pcall(MarketplaceService.GetProductInfo, MarketplaceService, placeId)
+	local list: any
+	tab:Adder("ID do lugar", "Adicionar", function(text)
+		local id = tonumber((string.gsub(text, "%D", "")))
+		if not id then
+			ui:Notify("error", "Digite o ID do lugar, só com números.")
+			return false
+		end
+		if PlaceList.has(id) then
+			ui:Notify("info", "Esse lugar já está na lista.")
+			return true
+		end
 
-        if not success then
-            ui:Notify("Notification", "Error getting product info.") 
-            return 
-        end
+		local found, info = pcall(MarketplaceService.GetProductInfo, MarketplaceService, id)
+		if not found then
+			ui:Notify("error", "Não deu para consultar esse ID no Roblox. Confira o número e tente de novo.")
+			return false
+		end
+		if (info :: any).AssetTypeId ~= PLACE_ASSET_TYPE then
+			ui:Notify("error", "Esse ID não é de um lugar.")
+			return false
+		end
 
-        local assetTypeId = (productInfo :: any).AssetTypeId
-		if assetTypeId ~= 9 then
-            ui:Notify("Notification", "Invalid place id.") 
-            return 
-        end
-
-        local stringPlaceId = tostring(placeId)
-		if placeList.elements[stringPlaceId] then
-            ui:Notify("Notification", "Place id is in list.") 
-            return 
-        end
-
-		local element = placeList:CreateElement(stringPlaceId)
-            :AddDestroyButton()
-        
-        element.instance.TextLabel.Text = `({placeId}) {(productInfo :: any).Name}`
+		PlaceList.add(id)
+		list:Add(`{(info :: any).Name} ({id})`, function()
+			PlaceList.remove(id)
+		end)
+		return true
 	end)
-	placeInput:AddTip(ui:CreateTip(
-		"Reuploading needs a place id. Public games under the creator are found automatically."
-	))
-
-    local textBox = placeInput.instance.TextBox
-    textBox:GetPropertyChangedSignal("Text"):Connect(function() 
-        textBox.Text = string.gsub(textBox.Text, "%D", "") 
-    end)
+	list = tab:List("Nenhum lugar adicionado.")
 end

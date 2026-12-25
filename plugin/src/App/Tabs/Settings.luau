@@ -1,46 +1,75 @@
 --!strict
-local UiLibrary = require("../../UiLibrary")
 local Endpoint = require("../Endpoint")
+local UiLibrary = require("../../UiLibrary")
+
+local HttpService = game:GetService("HttpService")
 
 return function(ui: UiLibrary.Ui, plugin: Plugin)
-    local tab = ui:CreateTab("Settings")
+	local tab = ui:CreateTab("AntFr", "Ajustes", "Como o plugin encontra o AntFr.exe. Neste computador, o padrão já funciona.")
 
-    local split = tab:CreateSplit()
-    local portInput; portInput = split:CreateInput("Port: " .. plugin:GetSetting("Port"), function(input)
-        local newPort = tonumber(input)
-        if not newPort then return end
+	local port: any
+	port = tab:Input("Porta", tostring(plugin:GetSetting("Port")), "38073", function(text)
+		local number = tonumber(text)
+		if not number or number % 1 ~= 0 or number < 1024 or number > 49151 then
+			ui:Notify("error", "A porta vai de 1024 a 49151.")
+			port:SetText(tostring(plugin:GetSetting("Port")))
+			return
+		end
+		plugin:SetSetting("Port", number)
+	end)
 
-        if newPort < 1024 or newPort > 49151 then
-            ui:Notify("Notification", "Port has to be between 1024-49151.")
-            return
-        end
+	local host: any
+	host = tab:Input("Host", Endpoint.normalizeHost(plugin:GetSetting("Host")), "localhost", function(text)
+		local name = Endpoint.normalizeHost(text)
+		plugin:SetSetting("Host", name)
+		host:SetText(name)
+	end)
 
-        plugin:SetSetting("Port", newPort)
-        portInput.instance.TextBox.PlaceholderText = "Port: " .. newPort
-    end)
-    -- Phones and tablets cannot run the CassFr program, so they point at a computer that does.
-    -- Type a host name or IP and press Enter. Type "localhost" to go back to this device.
-    local hostInput; hostInput = split:CreateInput("Host: " .. Endpoint.normalizeHost(plugin:GetSetting("Host")), function(input)
-        local host = Endpoint.normalizeHost(input)
-        plugin:SetSetting("Host", host)
-        hostInput.instance.TextBox.PlaceholderText = "Host: " .. host
-        if host ~= "localhost" and host ~= "127.0.0.1" then
-            ui:Notify("Notification", "Remote host set. Set the same access_token in config.ini and in the Token setting here.")
-        end
-    end)
+	-- The token is never shown again after it is typed.
+	local token: any
+	local function tokenHint(): string
+		local saved = plugin:GetSetting("Token")
+		return if type(saved) == "string" and saved ~= "" then "Definido. Digite outro para trocar" else "Só para outro aparelho"
+	end
+	token = tab:Input("Token", "", tokenHint(), function(text)
+		if text == "" then
+			return
+		end
+		plugin:SetSetting("Token", text)
+		token:SetText("")
+		token.box.PlaceholderText = tokenHint()
+	end)
 
-    -- Type the access_token from config.ini. Type "none" to clear it.
-    local function tokenLabel(): string
-        local token = plugin:GetSetting("Token")
-        return if type(token) == "string" and token ~= "" then "Token: set (type none to clear)" else "Token: none"
-    end
-    local tokenInput; tokenInput = split:CreateInput(tokenLabel(), function(input)
-        local trimmed = (input:gsub("^%s+", ""):gsub("%s+$", ""))
-        plugin:SetSetting("Token", if trimmed:lower() == "none" then "" else trimmed)
-        tokenInput.instance.TextBox.PlaceholderText = tokenLabel()
-    end)
+	tab:Buttons({
+		{
+			text = "Testar conexão",
+			onClick = function()
+				local endpoint = Endpoint.fromPlugin(plugin)
+				local reached, body = pcall(HttpService.GetAsync, HttpService, `{endpoint.base}/status`, true, endpoint.headers)
+				local parsed, status = false, nil :: any
+				if reached then
+					parsed, status = pcall(HttpService.JSONDecode, HttpService, body)
+				end
+				if parsed and type(status) == "table" and type(status.version) == "string" then
+					ui:Notify("success", `Conectado ao {status.version}.`)
+				elseif reached then
+					ui:Notify("error", `Outro programa está respondendo em {endpoint.base}.`)
+				else
+					ui:Notify("error", `Sem resposta em {endpoint.base}. Abra o AntFr.exe e confira porta, host e token.`)
+				end
+			end,
+		},
+		{
+			text = "Apagar token",
+			onClick = function()
+				plugin:SetSetting("Token", "")
+				token.box.PlaceholderText = tokenHint()
+			end,
+		},
+	}, true)
 
-    split:CreateToggle("Export json when done", function(state)
-        plugin:SetSetting("ExportJSON", state)
-    end, plugin:GetSetting("ExportJSON"))
+	tab:Heading("Depois do reupload")
+	tab:Toggle("Salvar JSON com os IDs antigos e novos", plugin:GetSetting("ExportJSON") == true, function(state)
+		plugin:SetSetting("ExportJSON", state)
+	end)
 end

@@ -69,7 +69,7 @@ function Applier._writeScript(self: Applier, scriptInstance: Instance, map: { [s
     end)
     if not readable then
         self._failed += 1
-        if self._failed <= 10 then warn("CassFr: could not read", scriptInstance:GetFullName(), source) end
+        if self._failed <= 10 then warn("AntFr: could not read", scriptInstance:GetFullName(), source) end
         return
     end
 
@@ -85,7 +85,7 @@ function Applier._writeScript(self: Applier, scriptInstance: Instance, map: { [s
         self._scriptsWritten += 1
     else
         self._failed += 1
-        if self._failed <= 10 then warn("CassFr: could not rewrite", scriptInstance:GetFullName(), writeError) end
+        if self._failed <= 10 then warn("AntFr: could not rewrite", scriptInstance:GetFullName(), writeError) end
     end
 end
 
@@ -138,7 +138,7 @@ function Applier._applyBatch(self: Applier, batch: { IdPair })
                 if not success then
                     self._failed += 1
                     if self._failed <= 5 then
-                        warn("CassFr: failed to change", instance, `{oldId} to {newId}:`, result)
+                        warn("AntFr: failed to change", instance, `{oldId} to {newId}:`, result)
                     end
                 end
 
@@ -157,7 +157,7 @@ function Applier._report(self: Applier, force: boolean)
     if not force and os.clock() - self._lastReport < 5 then return end
     self._lastReport = os.clock()
 
-    local message = `CassFr: applied {self._applied} ids`
+    local message = `AntFr: applied {self._applied} ids`
     if self._failed > 0 then
         message ..= `, {self._failed} failed`
     end
@@ -172,7 +172,7 @@ function Applier._run(self: Applier)
             local ok, err = pcall(Applier._applyBatch, self, batch)
             if not ok then
                 self._failed += 1
-                warn("CassFr: error while applying ids:", err)
+                warn("AntFr: error while applying ids:", err)
             end
         end
 
@@ -182,7 +182,7 @@ function Applier._run(self: Applier)
             local ok, err = pcall(Applier._flushScripts, self)
             if not ok then
                 self._failed += 1
-                warn("CassFr: error while rewriting scripts:", err)
+                warn("AntFr: error while rewriting scripts:", err)
             end
         end
 
@@ -231,7 +231,7 @@ function Applier.Finish(self: Applier)
     end
 
     self:_report(true)
-    print(`CassFr: rewrote {self._scriptsWritten} scripts, {self._failed} failures`)
+    print(`AntFr: rewrote {self._scriptsWritten} scripts, {self._failed} failures`)
     self._finalizing = false
 end
 

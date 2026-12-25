@@ -14,12 +14,19 @@ import (
 	"github.com/kartFr/Asset-Reuploader/internal/app/settings"
 )
 
+// The page is self-contained: it may only talk back to this program, load nothing from
+// the internet and never be framed by another site.
+const contentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; " +
+	"connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
 //go:embed index.html
 var page []byte
 
 func Page(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Content-Security-Policy", contentSecurityPolicy)
+	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Write(page)
 }
 
@@ -73,7 +80,7 @@ func sameOrigin(r *http.Request) bool {
 }
 
 func allowedWrite(r *http.Request) bool {
-	return r.Header.Get("X-CassFr") == "1" && sameOrigin(r)
+	return r.Header.Get("X-AntFr") == "1" && sameOrigin(r)
 }
 
 func GetSettings(w http.ResponseWriter, r *http.Request) {

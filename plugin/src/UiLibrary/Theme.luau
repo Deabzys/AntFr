@@ -1,266 +1,245 @@
 --!strict
+-- Colors and fonts. Instances are bound to theme keys, so switching the theme
+-- (or Studio's own light/dark setting) repaints everything in one place.
 local Theme = {}
 
-local DEFAULT_THEME_PARAMETERS: RawTheme = {
-	Name = "",
-
-    Font = "SourceSansPro",
+local DEFAULTS: RawTheme = {
+	Font = "BuilderSans",
 	TextSize = 15,
-    TextColor = { Enum.StudioStyleGuideColor.MainText.Name },
-    DimmedTextColor = { Enum.StudioStyleGuideColor.DimmedText.Name },
-	StrokeColor = Color3.new(),
-    StrokeTransparency = 0.75,  -- varies based on theme: 1 for light, 0.75 for dark if not set
-
+	TextColor = { Enum.StudioStyleGuideColor.MainText.Name },
+	DimmedTextColor = { Enum.StudioStyleGuideColor.DimmedText.Name },
 	BorderColor = { Enum.StudioStyleGuideColor.Border.Name },
-
 	BackgroundColor = { Enum.StudioStyleGuideColor.Light.Name },
-	BackgroundImage = "",
-
-    ForegroundColor = { Enum.StudioStyleGuideColor.MainBackground.Name },
-	ForegroundImage = "",
-
-    UnselectedColor = { Enum.StudioStyleGuideColor.Button.Name },
-    SelectedColor = { Enum.StudioStyleGuideColor.Button.Name, Enum.StudioStyleGuideModifier.Pressed.Name },
-
-    ToggleBackgroundColor = { Enum.StudioStyleGuideColor.DialogMainButton.Name },
-	ToggleImage = "rbxassetid://97413807029185",
-
-	InputColor = { Enum.StudioStyleGuideColor.MainText.Name },
-	InputImage = "rbxassetid://72207659330742",
-    TipColor = { Enum.StudioStyleGuideColor.MainText.Name },
-    TipImage = "rbxassetid://110240163333510",
-
-	XColor = { Enum.StudioStyleGuideColor.MainText.Name },
-	XImage = "rbxassetid://116654648035158",
-
-	NotificationTransparency = 0,
-    NotificationImage = "",
-    NotificationBackgroundImage = "",
+	ForegroundColor = { Enum.StudioStyleGuideColor.MainBackground.Name },
+	UnselectedColor = { Enum.StudioStyleGuideColor.Button.Name },
+	SelectedColor = { Enum.StudioStyleGuideColor.Button.Name, Enum.StudioStyleGuideModifier.Pressed.Name },
+	ToggleBackgroundColor = { Enum.StudioStyleGuideColor.DialogMainButton.Name },
+	ErrorColor = { Enum.StudioStyleGuideColor.ErrorText.Name },
 }
 
-local ContentProvider = game:GetService("ContentProvider")
-local HttpService = game:GetService("HttpService")
+-- The menu and the status bar have their own colors. A theme without them uses these.
+local MENU_FALLBACKS = {
+	MenuColor = "BackgroundColor",
+	MenuTextColor = "TextColor",
+	MenuDimmedTextColor = "DimmedTextColor",
+	MenuMarkerColor = "ToggleBackgroundColor",
+}
+
+export type RawTheme = { [string]: any }
+export type Theme = { [string]: any }
+
+-- Always available, and their names can't be taken by imported themes.
+local BUILT_IN: { [string]: RawTheme } = {
+	Anthill = {
+		Name = "Anthill",
+		BackgroundColor = { 255, 255, 255 },
+		ForegroundColor = { 255, 255, 255 },
+		BorderColor = { 226, 206, 211 },
+		UnselectedColor = { 250, 242, 244 },
+		SelectedColor = { 152, 10, 33 },
+		TextColor = { 32, 20, 24 },
+		DimmedTextColor = { 109, 88, 94 },
+		ToggleBackgroundColor = { 202, 17, 48 },
+		ErrorColor = { 154, 61, 0 },
+		MenuColor = { 202, 17, 48 },
+		MenuTextColor = { 255, 255, 255 },
+		MenuDimmedTextColor = { 255, 222, 227 },
+		MenuMarkerColor = { 255, 255, 255 },
+	},
+	["Anthill escuro"] = {
+		Name = "Anthill escuro",
+		BackgroundColor = { 16, 12, 13 },
+		ForegroundColor = { 112, 8, 27 },
+		BorderColor = { 168, 48, 68 },
+		UnselectedColor = { 80, 5, 19 },
+		SelectedColor = { 202, 17, 48 },
+		TextColor = { 255, 247, 248 },
+		DimmedTextColor = { 230, 190, 197 },
+		ToggleBackgroundColor = { 255, 255, 255 },
+		ErrorColor = { 255, 190, 120 },
+	},
+	Studio = { Name = "Studio" },
+}
+local DEFAULT_THEME = "Anthill"
+-- Older versions wrote "Studio" to CurrentTheme even when nobody had picked it.
+local SELECTED_SETTING = "SelectedTheme"
 
 local currentTheme: Theme
 local plugin: Plugin
-local themes: RawTheme = { Studio = { Name = "Studio" } }
+local themes: { [string]: RawTheme } = table.clone(BUILT_IN)
+local bindings: { [Instance]: { [string]: string } } = {}
 
-type RawTheme = { [string]: any }
-
-export type Theme = {
-	Name: string,
-	Id: string,
-
-	Font: Font,
-	TextSize: number,
-	TextColor: Color3,
-	DimmedTextColor: Color3,
-	StrokeColor: Color3,
-	StrokeTransparency: number,
-
-	BorderColor: Color3,
-
-	BackgroundColor: Color3,
-	BackgroundImage: string,
-
-	ForegroundColor: Color3,
-	ForegroundImage: string,
-
-	UnselectedColor: Color3,
-	SelectedColor: Color3,
-
-	ToggleBackgroundColor: Color3,
-	ToggleImage: string,
-
-	InputColor: Color3,
-	InputImage: string,
-	TipColor: Color3,
-	TipImage: string,
-
-	XColor: Color3,
-	XImage: string,
-
-	NotificationTransparency: number,
-	NotificationImage: string,
-	NotificationBackgroundImage: string,
-}
-
-local function deepCopy<T>(original: T): T
-	assert(type(original) == "table", "can only deep copy tables")
-
-	local copy = {}
-	for i, v in original :: any do
-		copy[i] = (type(v) == "table" and deepCopy(v) or v)
+local function getFont(raw: any): Font
+	if type(raw) == "string" then
+		return Font.fromName(raw)
 	end
+	assert(type(raw) == "table" and type(raw[1]) == "string", "Font inválida")
 
-	return copy
+	local weight = Enum.FontWeight:FromName(raw[2] or "Regular")
+	local style = Enum.FontStyle:FromName(raw[3] or "Normal")
+	assert(weight and style, "Font tem peso ou estilo inválido")
+	return Font.fromName(raw[1], weight :: any, style :: any)
 end
 
-local function getFont(rawThemeFont: { any } | string): Font
-	if type(rawThemeFont) == "string" then return Font.fromName(rawThemeFont) end
-	assert(#rawThemeFont > 3, "font options is too large")
+local function getColor(key: string, value: any): Color3
+	assert(type(value) == "table", `{key} precisa ser uma lista`)
 
-	local name, weight, style = table.unpack(rawThemeFont)
-		
-	local weightEnum: Enum.FontWeight? = Enum.FontWeight:FromName(weight) -- ignore, selene and luau-lsp bug: https://github.com/Kampfkarren/selene/issues/619
-	assert(weightEnum, "font has invalid weight")
+	if type(value[1]) == "string" then
+		local color = Enum.StudioStyleGuideColor:FromName(value[1])
+		local modifier = Enum.StudioStyleGuideModifier:FromName(value[2] or "Default")
+		assert(color and modifier, `{key} usa uma cor do Studio que não existe`)
+		return (settings().Studio.Theme :: StudioTheme):GetColor(color :: any, modifier :: any)
+	end
 
-	local styleEnum: Enum.FontStyle? = Enum.FontStyle:FromName(style)
-	assert(styleEnum, "font has invalid weight")
-
-	return Font.fromName(name, weightEnum, styleEnum)
+	assert(#value == 3, `{key} precisa de 3 números`)
+	for _, channel in value do
+		assert(type(channel) == "number", `{key} precisa de 3 números`)
+	end
+	return Color3.fromRGB(value[1], value[2], value[3])
 end
 
-local function normalizeRawTheme(rawTheme: RawTheme, themeId: string): Theme
-	local studioTheme = settings().Studio.Theme :: StudioTheme
-	local theme: { [string]: any } = {}
+local function luminance(color: Color3): number
+	local function channel(value: number): number
+		return if value <= 0.04045 then value / 12.92 else ((value + 0.055) / 1.055) ^ 2.4
+	end
+	return 0.2126 * channel(color.R) + 0.7152 * channel(color.G) + 0.0722 * channel(color.B)
+end
 
-	local function normalizeValue(key: string, value: any): any
-		if type(value) ~= "table" then return value end
+local function contrast(a: Color3, b: Color3): number
+	local lighter, darker = math.max(luminance(a), luminance(b)), math.min(luminance(a), luminance(b))
+	return (lighter + 0.05) / (darker + 0.05)
+end
 
-		local valueType = type( (value :: { any })[1] )
-		if valueType == "string" then
-			if #value > 2 then error(`{key} could not create a StudioStyleGuide`) end
-
-			local color, modifier = table.unpack(value :: any)
-
-			local colorEnum: Enum.StudioStyleGuideColor? = Enum.StudioStyleGuideColor:FromName(color)
-			if not colorEnum then error(`{key} could not create a StudioStyleGuide`) end
-
-			local modifierEnum: Enum.StudioStyleGuideModifier?
-			if modifier then
-				modifierEnum = Enum.StudioStyleGuideModifier:FromName(modifier :: any)
-				if not modifierEnum then error(`{key} has invalid StudioStyleGuideModifier`) end
-			end
-
-			return studioTheme:GetColor(colorEnum, modifierEnum)
-		elseif valueType == "number" then
-			if #value ~= 3 then error(`{key} needs 3 values to create a Color3`) end
-
-			local R, G, B = table.unpack(value :: any)
-			local success, result = pcall(Color3.fromRGB, R, G, B)
-			if not success then error(`{key} could not create a Color3`) end
-			return result
+-- Studio's own dimmed text is hard to read on its panels, so it is moved towards the
+-- normal text color until it reaches a readable contrast.
+local function readable(dimmed: Color3, text: Color3, backgrounds: { Color3 }): Color3
+	for step = 0, 10 do
+		local color = dimmed:Lerp(text, step / 10)
+		local enough = true
+		for _, background in backgrounds do
+			enough = enough and contrast(color, background) >= 4.5
 		end
+		if enough then
+			return color
+		end
+	end
+	return text
+end
 
-		error(`{key} is an invalid type`)
+local function resolve(raw: RawTheme, id: string): Theme
+	local theme: Theme = { Id = id, Name = raw.Name }
+
+	for key, default in DEFAULTS do
+		local value = if raw[key] ~= nil then raw[key] else default
+		if key == "Font" then
+			theme.Font = getFont(value)
+		elseif key == "TextSize" then
+			assert(type(value) == "number", "TextSize precisa ser um número")
+			theme.TextSize = math.clamp(value, 10, 22)
+		else
+			theme[key] = getColor(key, value)
+		end
 	end
 
-	for k, v in DEFAULT_THEME_PARAMETERS do
-		if k == "Font" then
-			theme[k] = rawTheme[k] and getFont(rawTheme[k]) or getFont(v)
-			continue
-		end
+	theme.BoldFont = Font.new(theme.Font.Family, Enum.FontWeight.Bold, theme.Font.Style)
+	theme.TitleSize = theme.TextSize + 6
+	theme.SmallSize = theme.TextSize - 2
 
-		if rawTheme[k] then
-			theme[k] = normalizeValue(k, rawTheme[k])
-			continue
-		end
-
-		if k == "StrokeTransparency" then
-			theme[k] = studioTheme.Name == "Light" and 1 or 0.75
-			continue
-		end
-
-		theme[k] = normalizeValue(k, v)
+	theme.DimmedTextColor = readable(theme.DimmedTextColor, theme.TextColor, {
+		theme.ForegroundColor,
+		theme.BackgroundColor,
+		theme.UnselectedColor,
+	})
+	for key, fallback in MENU_FALLBACKS do
+		theme[key] = if raw[key] ~= nil then getColor(key, raw[key]) else theme[fallback]
 	end
+	theme.MenuDimmedTextColor = readable(theme.MenuDimmedTextColor, theme.MenuTextColor, { theme.MenuColor })
 
-	theme.Id = themeId
+	-- text on the accent color stays readable whatever accent a theme picks
+	local accent: Color3 = theme.ToggleBackgroundColor
+	local brightness = accent.R * 0.299 + accent.G * 0.587 + accent.B * 0.114
+	theme.AccentTextColor = if brightness > 0.6 then Color3.fromRGB(18, 22, 26) else Color3.new(1, 1, 1)
 	return theme
 end
 
-local function preloadThemeAssets(theme: Theme)
-	local assets = {
-		theme.ForegroundImage, theme.BackgroundImage, theme.ToggleImage, theme.TipImage,
-		theme.XImage, theme.NotificationImage, theme.NotificationBackgroundImage
-	}
-	task.spawn(ContentProvider.PreloadAsync, ContentProvider, assets)
+local function paint(instance: Instance, map: { [string]: string })
+	for property, key in map do
+		(instance :: any)[property] = currentTheme[key]
+	end
 end
 
-local function save()
-	assert(plugin, "theme needs to be initialized, call Theme.init() first")
-	
-	local themesToSave = {}
-	for themeId, theme in themes do
-		if themeId == "Studio" then continue end
-		themesToSave[themeId] = theme
+function Theme.bind(instance: Instance, map: { [string]: string })
+	if not bindings[instance] then
+		instance.Destroying:Once(function()
+			bindings[instance] = nil
+		end)
 	end
-
-	plugin:SetSetting("Themes", themesToSave)
+	bindings[instance] = map
+	paint(instance, map)
 end
 
-function Theme.init(currentPlugin: Plugin)
-	assert(not plugin, "theme is already initialized")
-	plugin = currentPlugin
+local function apply(id: string)
+	local raw = themes[id]
+	assert(raw, "tema não existe")
 
-	local savedThemes = plugin:GetSetting("Themes") or {}
-	for themeId, theme in savedThemes do
-		themes[themeId] = theme
+	currentTheme = resolve(raw, id)
+	for instance, map in bindings do
+		paint(instance, map)
 	end
-
-	local savedThemeId = plugin:GetSetting("CurrentTheme")
-	if themes[savedThemeId] then
-		Theme.set(savedThemeId)
-		return
-	end
-
-	Theme.set("Studio")
 end
 
-function Theme.getThemes(): { [string]: RawTheme }
-	return themes
+-- Applies a theme and remembers it.
+function Theme.set(id: string)
+	apply(id)
+	plugin:SetSetting(SELECTED_SETTING, id)
+end
+
+-- Paints everything again, for when Studio's own colors change.
+function Theme.refresh()
+	apply(currentTheme.Id)
 end
 
 function Theme.get(): Theme
 	return currentTheme
 end
 
-function Theme.set(themeId: string)
-	local theme: RawTheme? = themes[themeId]
-	assert(theme, "theme does not exist")
-
-	currentTheme = normalizeRawTheme(theme, themeId)
-	plugin:SetSetting("CurrentTheme", themeId)
-	preloadThemeAssets(currentTheme)
+function Theme.getThemes(): { [string]: RawTheme }
+	return themes
 end
 
-function Theme.add(rawTheme: RawTheme): string
-	assert(type(rawTheme["Name"]) == "string", "theme requires a name")
+-- Saves a theme under its own name, so adding it again replaces it.
+function Theme.add(raw: RawTheme): string
+	assert(type(raw) == "table" and type(raw.Name) == "string" and raw.Name ~= "", "o tema precisa de um Name")
+	local id = raw.Name
+	assert(not BUILT_IN[id], `o nome {id} é reservado`)
+	resolve(raw, id)
 
-	local id = HttpService:GenerateGUID(false)
-	while themes[id] do 
-		id = HttpService:GenerateGUID(false) 
+	themes[id] = raw
+	local saved = {}
+	for themeId, theme in themes do
+		if not BUILT_IN[themeId] then
+			saved[themeId] = theme
+		end
 	end
-	themes[id] = rawTheme
-
-	local success, result = pcall(normalizeRawTheme, rawTheme, id)
-	assert(success, result)
-
-	save()
+	plugin:SetSetting("Themes", saved)
 	return id
 end
 
-function Theme.updateFrame(frame: GuiObject)
-	frame.BackgroundColor3 = currentTheme.ForegroundColor
-	frame.BorderColor3 = currentTheme.BorderColor
-end
+function Theme.init(currentPlugin: Plugin)
+	plugin = currentPlugin
 
-function Theme.updateText(text: TextBox | TextLabel | TextButton, updateBackground: boolean?)
-	text.FontFace = currentTheme.Font
-	text.TextSize = currentTheme.TextSize
-	text.TextColor3 = currentTheme.TextColor
-	text.TextStrokeColor3 = currentTheme.StrokeColor
-	text.TextStrokeTransparency = currentTheme.StrokeTransparency
-	if text:IsA("TextBox") then text.PlaceholderColor3 = currentTheme.DimmedTextColor end
-
-	if updateBackground then 
-		Theme.updateFrame(text) 
+	local saved = plugin:GetSetting("Themes")
+	if type(saved) == "table" then
+		for id, raw in saved :: any do
+			themes[id] = BUILT_IN[id] or raw
+		end
 	end
-end
 
-function Theme.remove(themeId: string)
-	themes[themeId] = nil
-	save()
+	-- a saved theme that no longer loads must not take the whole plugin down
+	local id = plugin:GetSetting(SELECTED_SETTING)
+	if type(id) ~= "string" or not pcall(apply, id) then
+		apply(DEFAULT_THEME)
+	end
 end
 
 return Theme

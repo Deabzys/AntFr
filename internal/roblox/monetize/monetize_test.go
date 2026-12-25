@@ -19,6 +19,51 @@ func newTestClient() *roblox.Client {
 	return c
 }
 
+type toServer struct{ host string }
+
+func (t toServer) RoundTrip(req *http.Request) (*http.Response, error) {
+	host := req.URL.Host
+	req = req.Clone(req.Context())
+	req.URL.Scheme, req.URL.Host = "http", t.host
+	req.Header.Set("X-Original-Host", host)
+	return (&http.Transport{DisableKeepAlives: true}).RoundTrip(req)
+}
+
+// pretendToBeRoblox sends every request to srv while the client still believes it is
+// talking to the real address, so the credential guard behaves as in production.
+func pretendToBeRoblox(t *testing.T, srv *httptest.Server) {
+	t.Helper()
+	original := http.DefaultTransport
+	http.DefaultTransport = toServer{host: strings.TrimPrefix(srv.URL, "http://")}
+	t.Cleanup(func() { http.DefaultTransport = original })
+}
+
+func TestIconDownloadDoesNotLeakCookie(t *testing.T) {
+	cookies := map[string]string{}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		host := r.Header.Get("X-Original-Host")
+		cookies[host] = r.Header.Get("Cookie")
+		if host == "thumbnails.roblox.com" {
+			io.WriteString(w, `{"data":[{"state":"Completed","imageUrl":"https://tr.rbxcdn.com/icon.png"}]}`)
+			return
+		}
+		io.WriteString(w, "png-bytes")
+	}))
+	defer srv.Close()
+
+	pretendToBeRoblox(t, srv)
+	icon, err := GamePassIcon(newTestClient(), 5)
+	if err != nil || string(icon) != "png-bytes" {
+		t.Fatalf("icon %q err %v", icon, err)
+	}
+	if cookies["thumbnails.roblox.com"] == "" {
+		t.Error("roblox.com should still get the cookie")
+	}
+	if got, asked := cookies["tr.rbxcdn.com"]; !asked || got != "" {
+		t.Errorf("CDN asked=%v and received cookie %q", asked, got)
+	}
+}
+
 func TestFetchInfoParsesPriceAndOwner(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, `{"Name":"VIP","Description":"d","PriceInRobux":250,"IsForSale":true,"IconImageAssetId":99,"Creator":{"CreatorType":"Group","CreatorTargetId":7}}`)
@@ -101,7 +146,8 @@ func TestPostFormRetriesCsrfAndSendsFile(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	body, err := postForm(newTestClient(), srv.URL, map[string]string{"Name": "Pass", "UniverseId": "9"}, "File", []byte("png-bytes"))
+	pretendToBeRoblox(t, srv)
+	body, err := postForm(newTestClient(), "https://apis.roblox.com/game-passes/v1/game-passes", map[string]string{"Name": "Pass", "UniverseId": "9"}, "File", []byte("png-bytes"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,4 +1,30 @@
-# [Unreleased] - Remote host
+# [1.5.0] - AntFr (2026-12-25)
+
+First AntFr release, based on CassFr 1.4.0 and its remote host changes. The plugin and the program must both be 1.5.0.
+
+Name and looks
+
+- CassFr is now AntFr: program, plugin, dashboard, access token header (`X-AntFr-Token`) and saved progress file (`antfr-progress.json`).
+- Anthill red and white is the default look of the plugin and the dashboard. New dark theme, "Anthill escuro".
+- New icons: a red ant on white for the program, a white ant on red for the plugin. `python tools/build_logo.py` makes them from `assets/logo.png`.
+- Themes can color the plugin's menu and status bar separately.
+
+Interface
+
+- Dashboard and Studio plugin rebuilt from scratch, in Brazilian Portuguese. They load nothing from other sites. The only hosted image is the toolbar icon, which Studio gets from Roblox.
+- The plugin has one menu for everything, a status bar with the live count and themes that follow Studio. Old custom themes are not imported.
+- The plugin no longer downloads the Roblox API dump when Studio opens, only when meshes need it.
+- The plugin no longer uses `_G`, which clashed with BacFr when both were installed.
+- Fixed a warning printed on every poll that had no new ids.
+- `python tools/build_plugin.py` packs the plugin without Rojo.
+
+Security
+
+- The cookie, CSRF token and API key are only attached to https requests to roblox.com. Icon downloads used to send the cookie to Roblox's image CDN as well.
+- Without an access token, the program refuses requests coming from other websites open in the browser.
+- The dashboard page has a strict Content-Security-Policy.
+
+# [1.4.0 Mobile] - CassFr, remote host
 
 Lets phones and tablets use CassFr by pointing the plugin at another device. See MOBILE-SETUP.md.
 

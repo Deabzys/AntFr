@@ -138,7 +138,7 @@ func (b *Broker) check(e *entry) error {
 	}
 
 	if now.Sub(e.enqueued) > pluginSilence && now.Sub(b.lastPoll) > pluginSilence {
-		return errors.New("the Studio plugin is not asking for conversions (is Studio open with the CassFr plugin and HTTP requests allowed?)")
+		return errors.New("the Studio plugin is not asking for conversions (is Studio open with the AntFr plugin and HTTP requests allowed?)")
 	}
 	return nil
 }

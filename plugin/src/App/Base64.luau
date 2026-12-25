@@ -1,6 +1,6 @@
 --!nonstrict
 -- Small base64 encoder/decoder working on buffers. Used to move animation data
--- between CassFr.exe (JSON) and the plugin (buffers).
+-- between AntFr.exe (JSON) and the plugin (buffers).
 local Base64 = {}
 
 local alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"

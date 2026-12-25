@@ -92,31 +92,31 @@ end
 
 return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.FilterOptions, assetType: "Animation" | "Sound" | "Mesh" | "GamePass" | "DevProduct", placeArray: { number }?)
     if busy then
-        ui:Notify("Notification", "Plugin is busy.")
+        ui:Notify("info", "Já tem um reupload rodando.")
         return 
     end
     busy = true
 
     if not scriptInjectionEnabled() then
-        ui:Notify("Notification", "Plugin needs script injection permission.")
+        ui:Notify("error", "O plugin precisa de permissão para editar scripts. Libere em Plugins > Gerenciar plugins.")
         busy = false
         return
     end
 
     local isGroup, creatorId, placeId = getGameInfo()
     if placeId == 0 then
-        ui:Notify("Notification", "Game needs to be published. Restart place after publishing.")
+        ui:Notify("error", "Publique o jogo primeiro e depois reabra o lugar.")
         busy = false
         return
     elseif creatorId == 0 then
-        ui:Notify("Notification", "Failed to get place info. Try again or restart the place.")
+        ui:Notify("error", "Não deu para identificar o dono do jogo. Tente de novo ou reabra o lugar.")
         busy = false
         return
     end
     
     local filteredIds = AssetIdFilter.filterInstances(filterOptions)
     if next(filteredIds) == nil then
-        ui:Notify("Notification", "No ids found.")
+        ui:Notify("info", "Nenhum ID encontrado. Confira o que está marcado em Filtros.")
         busy = false
         return
     end
@@ -137,7 +137,7 @@ return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.F
 
     local connection, response = Connection.new(endpoint, pollSeconds)
     if not connection then
-        ui:Notify("Notification", `Unable to connect to {endpoint.label}. Is CassFr running there, and do Host, Port and Token match?`)
+        ui:Notify("error", `Sem resposta em {endpoint.base}. Abra o AntFr.exe e confira os Ajustes.`)
         busy = false
         return
     end
@@ -182,19 +182,19 @@ return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.F
     local finishing = false
     local convertWorker: { Destroy: (any) -> () }? = nil
 
-    local function finish(message: string?)
+    local function finish(message: string?, succeeded: boolean?)
         if finishing then return end
         finishing = true
         connection:Destroy()
         if convertWorker then convertWorker:Destroy() end
 
         task.spawn(function()
-            if applier:Pending() > 0 or message == "Finished reuploading all ids." then
-                ui:SetStatus("applying ids")
+            if applier:Pending() > 0 or succeeded then
+                ui:SetStatus("Trocando IDs no jogo")
             end
             applier:Finish()
 
-            if message then ui:Notify("Notification", message) end
+            if message then ui:Notify(if succeeded then "success" else "error", message) end
             ui:SetStatus(nil)
             busy = false
         end)
@@ -206,24 +206,24 @@ return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.F
 
         local body = HttpService:JSONEncode(request)
         if #body > Chunker.hardLimitBytes then
-            finish(`Chunk {index}/{chunkCount} is too large to send ({#body} bytes).`)
+            finish(`O lote {index} de {chunkCount} é grande demais para enviar ({#body} bytes).`)
             return false
         end
 
         local success, statusCode = connection:Send("/reupload", body)
         if not success then
-            local message: string = (StatusCodes :: any)[statusCode] or ("Unable to send data to the CassFr program.\n" .. statusCode)
+            local message: string = (StatusCodes :: any)[statusCode] or ("Não deu para enviar ao AntFr: " .. statusCode)
             if chunkCount > 1 then
-                message = `Chunk {index}/{chunkCount} failed.\n{message}`
+                message = `O lote {index} de {chunkCount} falhou. {message}`
             end
             finish(message)
             return false
         end
 
         currentChunk = index
+        ui:SetStatus(if chunkCount > 1 then `Enviando, lote {index} de {chunkCount}` else "Enviando")
         if chunkCount > 1 then
-            ui:SetStatus(`chunk {index}/{chunkCount}`)
-            warn(`CassFr: sent chunk {index}/{chunkCount} ({#chunks[index]} ids)`)
+            warn(`AntFr: sent chunk {index}/{chunkCount} ({#chunks[index]} ids)`)
         end
         return true
     end
@@ -232,29 +232,29 @@ return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.F
         local success, result = pcall(HttpService.JSONDecode, HttpService, data)
         if not success then
             if data == "failed" then
-                finish("Reuploading failed to start. Check the executable window.")
+                finish("O reupload não começou. Veja o motivo na janela do AntFr.exe.")
                 return
             end
 
             if data ~= "done" then return end
 
             if currentChunk < chunkCount then
-                warn(`CassFr: chunk {currentChunk}/{chunkCount} finished`)
+                warn(`AntFr: chunk {currentChunk}/{chunkCount} finished`)
                 task.spawn(sendChunk, currentChunk + 1)
                 return
             end
 
-            finish("Finished reuploading all ids.")
+            finish("Reupload concluído.", true)
             return
         end
 
-        if #(result :: any) == 0 then return end
+        if type(result) ~= "table" or #result == 0 then return end -- "null" when there is nothing new
         applier:Add(result :: any)
     end
 
     connection.onDataRecieved = onDataRecieved
     connection.onDisconnect = function()
-        finish("Disconnected from the CassFr program. (Try reconnecting)")
+        finish("A conexão com o AntFr caiu. Os IDs já recebidos foram trocados.")
     end
 
     if convertMode then
@@ -263,11 +263,21 @@ return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.F
 
     if not sendChunk(1) then return end
 
-    if chunkCount > 1 then
-        ui:Notify("Notification", `Sent {#idArray} ids in {chunkCount} chunks.\nOne chunk at a time.\nDashboard: {endpoint.base}/ui`)
-    else
-        ui:Notify("Notification", `Sent {#idArray} ids to {endpoint.label}.`)
-    end
+    ui:Notify("info", `{#idArray} IDs encontrados. Detalhes em {endpoint.base}/ui`)
+
+    -- The status bar mirrors the dashboard's count.
+    task.spawn(function()
+        while not finishing do
+            local fetched, body = pcall(HttpService.GetAsync, HttpService, `{endpoint.base}/status`, true, endpoint.headers)
+            if fetched and not finishing then
+                local decoded, status = pcall(HttpService.JSONDecode, HttpService, body)
+                if decoded and type(status) == "table" and type(status.doneIds) == "number" and type(status.totalIds) == "number" then
+                    ui:SetProgress(status.doneIds, status.totalIds)
+                end
+            end
+            task.wait(2)
+        end
+    end)
 
     if response and response ~= "done" and response ~= "failed" then
         onDataRecieved(response)

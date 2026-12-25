@@ -1,259 +1,461 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CassFr</title>
+<title>AntFr</title>
 <style>
-:root { color-scheme: light dark; }
-body {
-  font: 15px/1.5 system-ui, sans-serif;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 16px;
+:root {
+  color-scheme: light dark;
+  --brand: #ca1130;
+  --brand-ink: #ffffff;
+  --bg: #f6f2f3;
+  --surface: #ffffff;
+  --ink: #1d1417;
+  --muted: #6d5a5f;
+  --line: #dfd1d4;
+  --accent: #ca1130;
+  --accent-ink: #ffffff;
+  --accent-text: #b50e2a;
+  --rest: #c79aa3;
+  --track: #ecdfe2;
+  --error: #9a3d00;
+  --warn: #6b5700;
+  --info: #2a5a86;
+  --figures: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+  --text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
 }
-h1 { font-size: 22px; margin: 0; }
-h2 { font-size: 16px; margin: 24px 0 8px; }
-.top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
-.tag { font-size: 12px; opacity: .7; margin: 4px 0 12px; }
-nav { display: flex; gap: 8px; margin: 12px 0; border-bottom: 1px solid #8884; padding-bottom: 8px; }
-nav button { font: inherit; padding: 4px 12px; cursor: pointer; }
-nav button[aria-current="true"] { font-weight: bold; text-decoration: underline; }
-progress { width: 100%; height: 18px; }
-table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid #8883; font-variant-numeric: tabular-nums; }
-.big { font-size: 34px; font-weight: bold; }
-.muted { opacity: .7; }
-pre#log { height: 280px; overflow: auto; border: 1px solid #8886; padding: 8px; margin: 0; font-size: 12.5px; white-space: pre-wrap; word-break: break-word; }
-.error { color: #d33; }
-.success { color: #2a8a3a; }
-.warn { color: #b8860b; }
-.info { color: #3a6fc0; }
-fieldset { margin: 0 0 12px; border: 1px solid #8886; }
-label { display: block; margin: 4px 0; }
-label.num { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
-input[type=number] { width: 90px; font: inherit; }
-button { font: inherit; }
-#msg { margin-left: 8px; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f0c0d;
+    --surface: #191415;
+    --ink: #f7f1f2;
+    --muted: #b5a0a5;
+    --line: #3b2c30;
+    --accent: #dc1a40;
+    --accent-text: #ff6b83;
+    --rest: #b89ba2;
+    --track: #2c2124;
+    --error: #ff9e68;
+    --warn: #e5cd6c;
+    --info: #8bb9e2;
+  }
+}
+* { box-sizing: border-box; }
 [hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--text); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+
+header { background: var(--brand); color: var(--brand-ink); }
+header :focus-visible { outline-color: var(--brand-ink); }
+header .wrap { display: flex; align-items: center; gap: 28px; min-height: 56px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 600 20px/1 var(--figures); }
+.brand svg { width: 32px; height: 32px; }
+nav { display: flex; align-self: stretch; gap: 20px; }
+nav button { border: 0; background: none; padding: 3px 0 0; border-bottom: 3px solid transparent; }
+nav button:hover { text-decoration: underline; text-underline-offset: 4px; }
+nav button[aria-current="page"] { border-bottom-color: var(--brand-ink); font-weight: 600; text-decoration: none; }
+.state { margin-left: auto; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.state::before { content: ""; box-sizing: border-box; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--brand-ink); }
+.state[data-state="running"]::before, .state[data-state="waiting"]::before, .state[data-state="finished"]::before { background: var(--brand-ink); }
+.state[data-state="error"], .state[data-state="offline"] { font-weight: 600; }
+.state[data-state="error"]::before, .state[data-state="offline"]::before { border: 0; border-radius: 0; width: 12px; background: var(--brand-ink); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+
+main.wrap { padding-top: 36px; padding-bottom: 40px; }
+.notice { border: 1px solid var(--error); border-radius: 6px; padding: 12px 16px; margin: 0 0 24px; background: var(--surface); }
+.notice strong { color: var(--error); }
+
+.lead { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 8px 28px; }
+.pct { font: 600 88px/.82 var(--figures); font-variant-numeric: tabular-nums; }
+.pct small { font-size: 36px; font-weight: 400; color: var(--muted); margin-left: 2px; }
+h1 { font: 600 22px/1.25 var(--figures); margin: 0; text-wrap: balance; }
+.lead p { margin: 2px 0 0; color: var(--muted); }
+.time { text-align: right; }
+.time b { display: block; font: 600 22px/1.25 var(--figures); font-variant-numeric: tabular-nums; }
+.time span { color: var(--muted); }
+
+/* One segment per chunk, as wide as its share of the ids. */
+.chunks { display: flex; gap: 3px; height: 26px; margin: 24px 0 12px; }
+.chunk { position: relative; flex: 1 1 0; min-width: 2px; background: var(--track); border-radius: 3px; overflow: hidden; display: flex; }
+.chunk i { display: block; height: 100%; transition: width .4s ease-out; }
+.chunk .sent { background: var(--accent); }
+.chunk .rest { background: var(--rest); }
+.key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; padding: 0; list-style: none; color: var(--muted); }
+.key li::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; background: var(--track); box-shadow: inset 0 0 0 1px var(--line); }
+.key .k-sent::before { background: var(--accent); box-shadow: none; }
+.key .k-rest::before { background: var(--rest); box-shadow: none; }
+.key b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.facts { display: flex; flex-wrap: wrap; margin: 28px 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.facts div { flex: 1 1 160px; padding: 12px 16px 12px 0; }
+.facts dt { color: var(--muted); font-size: 13.5px; }
+.facts dd { margin: 0; font: 600 20px/1.3 var(--figures); font-variant-numeric: tabular-nums; }
+
+.steps { margin: 20px 0 0; padding-left: 22px; max-width: 62ch; }
+.steps li { padding: 4px 0 4px 4px; }
+.steps li::marker { font-family: var(--figures); font-weight: 600; color: var(--accent-text); }
+
+.logbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 36px 0 10px; }
+h2 { font: 600 17px/1.3 var(--figures); margin: 0; }
+.filter { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); }
+.filter button { border: 0; background: none; padding: 4px 12px; color: var(--muted); }
+.filter button + button { border-left: 1px solid var(--line); }
+.filter button:hover { color: var(--ink); }
+.filter button[aria-pressed="true"] { background: var(--track); color: var(--ink); font-weight: 600; }
+.filter button:focus-visible { outline-offset: -3px; }
+.field { border: 1px solid var(--line); border-radius: 6px; background: var(--surface); padding: 4px 10px; }
+.field::placeholder { color: var(--muted); }
+#search { flex: 1 1 160px; min-width: 0; }
+.btn { white-space: nowrap; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); padding: 4px 14px; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn:disabled { opacity: .5; cursor: default; }
+.logbox { position: relative; }
+#log { height: 320px; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 0; font: 12.5px/1.6 var(--mono); }
+.line { display: grid; grid-template-columns: 74px 1fr; padding: 0 14px; overflow-wrap: anywhere; }
+.line time { color: var(--muted); }
+.line.error span { color: var(--error); }
+.line.warn span { color: var(--warn); }
+.line.info span { color: var(--info); }
+.empty { padding: 4px 14px; color: var(--muted); font-family: var(--text); font-size: 14px; }
+#toEnd { position: absolute; right: 22px; bottom: 14px; }
+
+form { max-width: 700px; }
+fieldset { border: 0; border-top: 1px solid var(--line); margin: 0 0 28px; padding: 18px 0 0; min-width: 0; }
+legend { font: 600 17px/1.3 var(--figures); padding: 0 12px 0 0; }
+.presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.preset { display: block; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); padding: 12px 14px; cursor: pointer; }
+.preset:hover { border-color: var(--muted); }
+.preset:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.preset:has(:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.preset input { position: absolute; opacity: 0; pointer-events: none; }
+.preset b { display: block; }
+.preset span { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 8px 0; }
+.row small { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.4; max-width: 52ch; }
+.row .field { flex: none; }
+input[type="number"].field { width: 104px; text-align: right; font-variant-numeric: tabular-nums; }
+input[type="number"]:disabled { opacity: .6; }
+input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+#numbers { margin-top: 12px; }
+.save { position: sticky; bottom: 0; display: flex; align-items: center; gap: 14px; padding: 14px 0; background: var(--bg); border-top: 1px solid var(--line); }
+#msg.bad { color: var(--error); }
+#msg { color: var(--muted); }
+footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  header .wrap { flex-wrap: wrap; gap: 0 20px; padding-top: 12px; }
+  nav { order: 3; width: 100%; }
+  nav button { padding: 10px 0; }
+  main.wrap { padding-top: 24px; }
+  .lead { grid-template-columns: 1fr auto; }
+  .lead .what { grid-column: 1 / -1; grid-row: 2; }
+  .pct { font-size: 68px; }
+  .line { grid-template-columns: 1fr; }
+  .row { gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .chunk i { transition: none; } }
 </style>
 </head>
 <body>
-<div class="top">
-  <h1>CassFr</h1>
-  <span id="state" class="muted">connecting...</span>
-</div>
-<div class="tag">This UI was vibecoded, I'm not a web designer.</div>
+<header>
+  <div class="wrap">
+    <div class="brand"><svg id="logo" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="51.2" fill="#ffffff"/><path fill="#ca1130" transform="translate(25.6 25.6) scale(.8)" d="M0.1 148L5.4 134.8L9.6 126.2L15.3 115.9L22.7 105.2L28.1 98.6L36 90.7L43.5 84.9L51.9 80.1L54.9 72.3L57.3 67.3L60.7 61.6L64.7 55.8L68.8 50.9L73.6 45.9L78.9 41.4L83.4 38.2L83.8 38.2L83.9 38.5L83.6 50.1L84.1 58.7L85.3 68.6L87.4 79.7L89.5 87.9L93.1 99.4L96.8 109.3L102.9 122.9L102.7 123.1L101.9 122.1L99 118L92.7 107.7L86.2 94.5L82.1 84.4L80.5 85.3L74.3 90.3L64.9 99.2L57.7 107.3L51.5 115.9L54.7 122.1L57.1 127.8L58.7 132.8L60.4 139.8L61.3 146L61.5 154.2L60.9 161.2L59.7 167.4L69.4 172.6L79.3 178.4L89.6 185L99 191.5L113.8 203.1L120.8 209.3L127.8 216.1L128.2 216L135.6 208.8L142.2 203.1L155.8 192.4L166.5 184.9L176.8 178.4L196.3 167.4L194.8 158.3L194.6 154.2L194.8 146L195.6 139.8L197.2 133.2L199 127.8L201.4 122.1L204.5 115.9L198.3 107.3L190 97.9L182.2 90.7L177.2 86.6L173.9 84.4L169.1 96.1L164.2 106L156.7 118.4L153.3 123L152.9 123.5L152.8 123.3L158.5 111L162.5 100.7L165.8 90.4L168.4 80.9L170.7 68.6L172 57.9L172.5 48.8L172.3 38.3L173.1 38.5L176 40.5L180.7 44.3L186.8 50.5L191.3 55.8L194.5 60.3L198.7 67.3L202 74.3L204.2 80.1L212.6 84.9L220 90.7L227.9 98.6L233.3 105.2L237.8 111.4L244 121.7L249.8 133.2L255.8 148.2L256 146.4L254.7 134.8L253.2 127L251 118.4L248.1 109.3L244 99L238.7 88.3L234.5 80.9L227.5 70.6L221.4 62.8L216 56.6L204.4 45.3L193.3 36.4L177.2 25L169.8 19.3L160.3 11.5L153.8 5.3L153.5 5.6L153.7 6.4L155.9 13L157.6 20L159.2 29.9L159.8 38.9L159.7 49.2L158.4 62L156.7 71L154.3 80.5L151 90.4L145.2 103.6L141.5 110.1L139.7 112.6L143.6 101.5L146.9 90L149.4 79.7L151.3 69L150.5 68.1L129.1 53.2L127.8 52.7L127 53.2L105.6 68L104.7 69L106.7 80.1L109.9 93.3L116.3 112.8L113.7 108.9L110.8 103.6L107.2 95.7L104.2 88.3L100.1 74.7L98.5 67.3L97.3 59.5L96.4 51.3L96.2 45.9L96.5 34L97.2 27L98.5 19.6L100.6 11.4L102.5 6L102.3 5.2L95.7 11.4L88.3 17.7L79.3 24.7L59.5 38.8L51.7 45.3L39.7 57L28.5 70.6L22.8 78.9L16.6 89.6L12.9 97L7.9 109.3L5.5 116.7L2.6 128.3L0.5 141ZM113.1 185.5L108.6 179.7L105.6 176.4L98.2 174.9L93.7 173.2L90.4 171.6L85.4 168.3L80.5 163.1L77.1 157.5L75.5 153.8L74.2 149.2L73.1 141.4L73.2 134L66.1 125.3L73.1 127.3L83.4 132.2L91.5 138.1L95.4 141.8L99 146L104.1 153.4L107.4 159.9L109 164.1L110.6 169L112.3 176.4L113.2 181.8ZM143.1 185.4L142.7 185.1L143.3 178.5L144.6 172.3L147.1 163.6L149.6 157.9L152 153.4L157.4 145.5L163.6 138.9L167.8 135.5L171.9 132.7L180.9 128.1L187.9 125.7L190 125.3L182.8 134L182.7 143.5L181.5 150.5L179 157.5L175.8 162.8L171 167.9L167.8 170.3L164.9 172L157.9 174.8L154.6 175.7L150.5 176.3L147.1 180.1ZM115.5 250.8L115.7 250.5L115.6 250.1L110.4 241.4L107.1 234.4L104.7 227.9L103.4 222.1L103.3 217.6L103.8 213.4L105.5 209.3L108.2 205.6L101.5 200.1L92.4 193.6L85.8 189.3L85.6 189.6L85.2 195.8L84.4 199L82.3 203.6L79.6 207.3L80.3 209.7L82.9 215.5L85.7 220.9L89.1 226.2L93.1 231.6L97 235.9L105.2 243.6L110.1 247.4ZM140.6 250.7L144.7 248.2L150.9 243.6L156.1 239L160.9 234L167.5 225.4L170.3 220.9L173.6 214.7L176.5 207.3L173.8 203.6L171.7 199L170.9 195.8L170.5 189.6L170.2 189.3L158.3 197.3L151.3 202.6L147.9 205.6L150.5 209.3L151.8 212.2L152.7 216.3L152.6 222.1L151 228.7L148.5 235.3L144.4 243.5L140.5 250.1L140.3 250.5Z"/></svg>AntFr</div>
+    <nav aria-label="Seções">
+      <button id="tabProgress" type="button" aria-current="page">Progresso</button>
+      <button id="tabSettings" type="button">Ajustes</button>
+    </nav>
+    <div id="state" class="state" role="status">Conectando</div>
+  </div>
+</header>
 
-<nav>
-  <button id="tabProgress" aria-current="true">Progress</button>
-  <button id="tabSettings" aria-current="false">Settings</button>
-</nav>
+<main class="wrap">
+  <div id="notice" class="notice" role="alert" hidden><strong id="noticeTitle"></strong> <span id="noticeText"></span></div>
 
-<section id="viewProgress">
-  <div class="big"><span id="pct">0</span>%</div>
-  <div class="muted" id="sub">Waiting for the plugin</div>
-  <progress id="overall" max="100" value="0"></progress>
-  <p id="note" class="muted"></p>
+  <section id="viewProgress">
+    <div id="idle" hidden>
+      <h1>Nenhum reupload rodando</h1>
+      <ol class="steps">
+        <li>Abra o jogo no Roblox Studio. Ele precisa estar publicado.</li>
+        <li>Abra o plugin AntFr e escolha o tipo de asset.</li>
+        <li>Clique em <b>Reupar tudo</b>. O andamento aparece aqui sozinho.</li>
+      </ol>
+    </div>
 
-  <table>
-    <tr><th>Reuploaded</th><td id="sReup">0</td><th>Elapsed</th><td id="sElapsed">0s</td></tr>
-    <tr><th>Skipped / failed</th><td id="sSkip">0</td><th>Time left (estimate)</th><td id="sEta">-</td></tr>
-    <tr><th>Already done (saved)</th><td id="sResumed">0</td><th>Ids</th><td id="sIds">0 / 0</td></tr>
-    <tr><th>Upload speed now</th><td id="sRate">-</td><th>Roblox said slow down</th><td id="sLimits">0</td></tr>
-  </table>
+    <div id="job" hidden>
+      <div class="lead">
+        <div class="pct"><span id="pct">0</span><small>%</small></div>
+        <div class="what"><h1 id="title"></h1><p id="sub"></p></div>
+        <div class="time"><b id="time"></b><span id="timeLabel"></span></div>
+      </div>
+      <div id="chunks" class="chunks" role="progressbar" aria-label="Progresso do reupload" aria-valuemin="0" aria-valuemax="100"></div>
+      <ul class="key">
+        <li class="k-sent"><b id="kSent">0</b> enviados</li>
+        <li class="k-rest"><b id="kRest">0</b> resolvidos sem envio</li>
+        <li><b id="kLeft">0</b> faltando</li>
+      </ul>
+      <dl class="facts">
+        <div><dt>Reaproveitados do salvo</dt><dd id="fSaved">0</dd></div>
+        <div><dt>Pulados ou com erro</dt><dd id="fSkip">0</dd></div>
+        <div><dt>Velocidade de envio</dt><dd id="fRate"></dd></div>
+        <div><dt>Limites do Roblox</dt><dd id="fLimits">0</dd></div>
+      </dl>
+    </div>
 
-  <h2>Chunks</h2>
-  <table id="chunks"></table>
+    <div class="logbar">
+      <h2>Registro</h2>
+      <div class="filter" role="group" aria-label="Filtrar registro">
+        <button type="button" data-filter="all" aria-pressed="true">Tudo</button>
+        <button type="button" data-filter="error" aria-pressed="false">Erros <span id="nError">0</span></button>
+        <button type="button" data-filter="warn" aria-pressed="false">Avisos <span id="nWarn">0</span></button>
+      </div>
+      <input id="search" class="field" type="search" placeholder="Buscar nome ou ID" aria-label="Buscar no registro">
+      <button id="copy" class="btn" type="button">Copiar</button>
+    </div>
+    <div class="logbox">
+      <div id="log" tabindex="0" aria-label="Registro"></div>
+      <button id="toEnd" class="btn" type="button" hidden>Ir para o fim</button>
+    </div>
+  </section>
 
-  <h2>Log <label style="display:inline;font-size:13px;margin-left:8px"><input type="checkbox" id="errorsOnly"> errors only</label></h2>
-  <pre id="log">Nothing yet.</pre>
-</section>
+  <section id="viewSettings" hidden>
+    <form id="form" novalidate>
+      <fieldset>
+        <legend>Velocidade</legend>
+        <div class="presets">
+          <label class="preset"><input type="radio" name="preset" value="gentle"><b>Leve</b><span>Mais lento, quase sem limites do Roblox</span></label>
+          <label class="preset"><input type="radio" name="preset" value="balanced"><b>Equilibrado</b><span>Padrão. Acelera sozinho</span></label>
+          <label class="preset"><input type="radio" name="preset" value="turbo"><b>Turbo</b><span>O máximo que o Roblox deixar</span></label>
+          <label class="preset"><input type="radio" name="preset" value="custom"><b>Manual</b><span>Você define os números</span></label>
+        </div>
+        <div id="numbers" hidden>
+          <label class="row">Consultas de asset por minuto, início <input class="field" type="number" id="infoRateStart" min="10" max="20000"></label>
+          <label class="row">Consultas de asset por minuto, máximo <input class="field" type="number" id="infoRateMax" min="10" max="20000"></label>
+          <label class="row">Animações enviadas por minuto, início <input class="field" type="number" id="animationRateStart" min="10" max="20000"></label>
+          <label class="row">Animações enviadas por minuto, máximo <input class="field" type="number" id="animationRateMax" min="10" max="20000"></label>
+          <label class="row">Envios ao mesmo tempo <input class="field" type="number" id="animationConcurrency" min="1" max="500"></label>
+          <label class="row">Grupos de 50 IDs ao mesmo tempo <input class="field" type="number" id="animationParallelBatch" min="1" max="64"></label>
+        </div>
+      </fieldset>
 
-<section id="viewSettings" hidden>
-  <form id="form">
-    <fieldset>
-      <legend>Speed</legend>
-      <label><input type="radio" name="preset" value="gentle"> <b>Gentle</b> - slower, fewest rate limits</label>
-      <label><input type="radio" name="preset" value="balanced"> <b>Balanced</b> - default, speeds up on its own</label>
-      <label><input type="radio" name="preset" value="turbo"> <b>Turbo</b> - as fast as Roblox lets it, expect more rate limits</label>
-      <label><input type="radio" name="preset" value="custom"> <b>Custom</b> - set the numbers yourself</label>
-      <details>
-        <summary>Numbers</summary>
-        <label class="num">Asset info requests per minute, start <input type="number" id="infoRateStart" min="10" max="20000"></label>
-        <label class="num">Asset info requests per minute, max <input type="number" id="infoRateMax" min="10" max="20000"></label>
-        <label class="num">Animation uploads per minute, start <input type="number" id="animationRateStart" min="10" max="20000"></label>
-        <label class="num">Animation uploads per minute, max <input type="number" id="animationRateMax" min="10" max="20000"></label>
-        <label class="num">Uploads in flight at once <input type="number" id="animationConcurrency" min="1" max="500"></label>
-        <label class="num">Batches of 50 ids at once <input type="number" id="animationParallelBatch" min="1" max="64"></label>
-        <div class="muted">It always starts at "start" and speeds up toward "max" until Roblox says slow down.</div>
-      </details>
-    </fieldset>
+      <fieldset>
+        <legend>Comportamento</legend>
+        <label class="row"><span>Trocar IDs no Studio<small>Com que frequência o plugin busca os IDs novos durante o envio.</small></span>
+          <select id="pollMs" class="field">
+            <option value="1000">A cada 1 s</option>
+            <option value="500">A cada 0,5 s</option>
+            <option value="250">A cada 0,25 s</option>
+          </select>
+        </label>
+        <label class="row"><span>Lembrar IDs já enviados<small>Na próxima vez eles são reaproveitados em vez de reenviados. Não vale para sons.</small></span><input type="checkbox" id="resumeProgress"></label>
+        <label class="row"><span>Abrir esta página ao começar um reupload</span><input type="checkbox" id="openDashboard"></label>
+        <div class="row"><span><b id="savedCount">0</b> IDs salvos</span><button class="btn" type="button" id="clearSaved">Apagar IDs salvos</button></div>
+      </fieldset>
 
-    <fieldset>
-      <legend>Studio</legend>
-      <label class="num">Apply new ids in Studio
-        <select id="pollMs">
-          <option value="1000">Normal (checks every 1s)</option>
-          <option value="500">Fast (every 0.5s)</option>
-          <option value="250">Instant (every 0.25s)</option>
-        </select>
-      </label>
-      <div class="muted">New ids are written into your place while the rest is still uploading. Faster just checks more often. Read when a reupload starts.</div>
-    </fieldset>
+      <div class="save">
+        <button class="btn primary" type="submit" id="save" disabled>Salvar ajustes</button>
+        <span id="msg" role="status"></span>
+      </div>
+    </form>
+  </section>
+</main>
 
-    <fieldset>
-      <legend>Other</legend>
-      <label><input type="checkbox" id="resumeProgress"> Remember finished ids and skip them next time (not used for sounds)</label>
-      <label><input type="checkbox" id="openDashboard"> Open this page automatically</label>
-      <div>Saved ids: <b id="savedCount">0</b> <button type="button" id="clearSaved">Clear saved progress</button></div>
-    </fieldset>
-
-    <button type="submit">Save</button><span id="msg"></span>
-    <p class="muted">Saved to config.ini. Changes apply from the next reupload.</p>
-  </form>
-</section>
-
-<div class="tag">CassFr is free and open source (GPL-3.0). Forked from BacFr.</div>
+<footer class="wrap"><span id="version">AntFr</span>, código aberto (GPL-3.0), derivado do CassFr de lindathefossil e do BacFr de kartFr.</footer>
 
 <script>
 (function () {
+  "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var data = null, fetchedAt = 0, presets = {};
-  var numberFields = ["infoRateStart", "infoRateMax", "animationRateStart", "animationRateMax", "animationConcurrency", "animationParallelBatch"];
-  var settingsLoaded = false;
 
-  function num(n) { return Number(n || 0).toLocaleString(); }
+  // The tab icon is the same drawing as the header.
+  var icon = document.createElement("link");
+  icon.rel = "icon";
+  icon.href = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString($("logo")));
+  document.head.appendChild(icon);
 
-  function dur(ms) {
-    if (!isFinite(ms) || ms < 0) return "-";
-    var s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
-    if (h > 0) return h + "h " + m + "m";
-    if (m > 0) return m + "m " + (s % 60) + "s";
-    return s + "s";
+  var KINDS = { Animation: "animações", Sound: "sons", Mesh: "meshes", GamePass: "gamepasses", DevProduct: "produtos" };
+  var STATES = { idle: "Pronto", running: "Enviando", waiting: "Entre lotes", finished: "Concluído", error: "Parou", offline: "Sem conexão" };
+  var NUMBERS = ["infoRateStart", "infoRateMax", "animationRateStart", "animationRateMax", "animationConcurrency", "animationParallelBatch"];
+
+  var data = null, fetchedAt = 0, misses = 0, wasOffline = false;
+  var filter = "all", logKey = "";
+  var presets = {}, settingsLoaded = false;
+
+  function num(n) { return Number(n || 0).toLocaleString("pt-BR"); }
+  function two(n) { return (n < 10 ? "0" : "") + n; }
+  function plural(n, one, many) { return num(n) + " " + (n === 1 ? one : many); }
+  function text(id, value) { if ($(id).textContent !== String(value)) $(id).textContent = value; }
+
+  function duration(ms) {
+    var s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+    if (h) return h + " h " + two(m) + " min";
+    if (m) return m + " min " + two(s % 60) + " s";
+    return s + " s";
   }
-
   function clock(ms) {
-    var d = new Date(ms), p = function (n) { return (n < 10 ? "0" : "") + n; };
-    return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+    var d = new Date(ms);
+    return two(d.getHours()) + ":" + two(d.getMinutes()) + ":" + two(d.getSeconds());
   }
 
-  function showTab(name) {
-    $("viewProgress").hidden = name !== "progress";
-    $("viewSettings").hidden = name !== "settings";
-    $("tabProgress").setAttribute("aria-current", String(name === "progress"));
-    $("tabSettings").setAttribute("aria-current", String(name === "settings"));
-    if (name === "settings" && !settingsLoaded) loadSettings();
+  function isLive(d) { return d.state === "running" || d.state === "waiting"; }
+
+  function showState(state) {
+    $("state").dataset.state = state;
+    text("state", STATES[state] || state);
+  }
+
+  function showNotice(title, body) {
+    $("notice").hidden = !title;
+    text("noticeTitle", title || "");
+    text("noticeText", body || "");
   }
 
   function render() {
     var d = data;
-    if (!d) return;
     var total = d.totalIds || 0;
-    var done = Math.min(d.doneIds || 0, total || d.doneIds || 0);
-    var pct = total > 0 ? Math.floor(done / total * 100) : 0;
-    if (d.state === "finished") pct = 100;
+    var done = total ? Math.min(d.doneIds || 0, total) : d.doneIds || 0;
+    var finished = d.state === "finished";
+    var pct = finished ? 100 : total ? Math.floor(done / total * 100) : 0;
+    var sent = d.reuploaded || 0, saved = d.resumed || 0;
+    var kind = KINDS[d.assetType] || d.assetType || "assets";
 
-    $("pct").textContent = pct;
-    $("overall").value = pct;
-    $("state").textContent = { idle: "Idle", running: "Reuploading", waiting: "Next chunk", finished: "Finished", error: "Error" }[d.state] || d.state;
+    showState(d.state);
+    showNotice(d.state === "error" ? "O reupload parou." : "", d.state === "error" ? d.message || "Veja a janela do AntFr." : "");
+    text("version", d.version || "AntFr");
+    document.title = isLive(d) ? pct + "% de " + kind + " | AntFr" : "AntFr";
 
-    var sub = "Waiting for the plugin";
-    if (d.state === "running" || d.state === "waiting") sub = d.assetType + ", chunk " + d.chunkIndex + " of " + d.chunkCount;
-    if (d.state === "finished") sub = d.assetType + ", all " + d.chunkCount + " chunk(s) done";
-    if (d.state === "error") sub = "Stopped";
-    $("sub").textContent = sub;
-
-    var note = "";
-    if (d.state === "running") note = "Uploading as fast as it can. The next chunk starts by itself.";
-    if (d.state === "waiting") note = "Chunk finished. Sending the next one...";
-    if (d.state === "finished") note = "All done. You can start another reupload without restarting.";
-    if (d.state === "error") note = d.message || "Something went wrong. Check the console window.";
-    $("note").textContent = note;
-
-    var resumed = d.resumed || 0;
-    $("sReup").textContent = num(d.reuploaded);
-    $("sResumed").textContent = num(resumed);
-    $("sSkip").textContent = num(Math.max(0, done - (d.reuploaded || 0) - resumed));
-    $("sIds").textContent = num(done) + " / " + num(total);
-    $("sRate").textContent = d.uploadRate ? num(d.uploadRate) + " per min" : "-";
-    $("sLimits").textContent = num(d.rateLimits) + " times";
-    clockTick();
-
-    document.title = (d.state === "running" || d.state === "waiting") ? pct + "% - CassFr" : "CassFr";
-
-    var table = $("chunks");
-    table.textContent = "";
-    var head = table.insertRow();
-    ["Chunk", "Ids", "Done", "Reuploaded", ""].forEach(function (t) {
-      var th = document.createElement("th"); th.textContent = t; head.appendChild(th);
-    });
-    (d.chunks || []).forEach(function (c) {
-      var row = table.insertRow();
-      row.insertCell().textContent = c.index;
-      row.insertCell().textContent = num(c.ids);
-      row.insertCell().textContent = num(c.processed);
-      row.insertCell().textContent = num(c.reuploaded);
-      row.insertCell().textContent = c.state === "done" ? "done" : c.state === "running" ? "running" : "waiting";
-    });
-    if (!(d.chunks || []).length) {
-      var r = table.insertRow(); var cell = r.insertCell(); cell.colSpan = 5; cell.className = "muted"; cell.textContent = "No reupload running yet.";
+    var idle = !d.startedAt;
+    $("idle").hidden = !idle;
+    $("job").hidden = idle;
+    if (!idle) {
+      text("pct", pct);
+      text("title", finished ? "Reupload de " + kind + " concluído" : d.state === "error" ? "Reupload de " + kind + " interrompido" : "Reupando " + kind);
+      var lot = d.chunkCount > 1 ? ", lote " + d.chunkIndex + " de " + d.chunkCount : "";
+      text("sub", num(done) + " de " + plural(total, "ID", "IDs") + lot);
+      text("kSent", num(sent));
+      text("kRest", num(Math.max(0, done - sent)));
+      text("kLeft", num(finished ? 0 : Math.max(0, total - done)));
+      text("fSaved", num(saved));
+      text("fSkip", num(Math.max(0, done - sent - saved)));
+      text("fRate", d.uploadRate ? num(d.uploadRate) + "/min" : "Sem dados");
+      text("fLimits", plural(d.rateLimits || 0, "vez", "vezes"));
+      renderChunks(d.chunks || [], pct);
+      tick();
     }
-
-    renderLog(d.logs || []);
+    renderLog();
   }
 
-  function clockTick() {
-    var d = data; if (!d) return;
-    var live = d.state === "running" || d.state === "waiting";
+  function renderChunks(chunks, pct) {
+    var bar = $("chunks");
+    bar.setAttribute("aria-valuenow", pct);
+    while (bar.children.length > chunks.length) bar.lastChild.remove();
+    while (bar.children.length < chunks.length) {
+      var el = document.createElement("div");
+      el.className = "chunk";
+      el.innerHTML = '<i class="sent"></i><i class="rest"></i>';
+      bar.appendChild(el);
+    }
+    chunks.forEach(function (c, i) {
+      var el = bar.children[i];
+      var ids = Math.max(c.ids, 1);
+      var sent = Math.min(c.reuploaded / ids, 1);
+      var rest = c.state === "done" ? 1 - sent : Math.min(Math.max(c.processed / ids - sent, 0), 1 - sent);
+      el.style.flexGrow = ids;
+      el.children[0].style.width = sent * 100 + "%";
+      el.children[1].style.width = rest * 100 + "%";
+      el.title = "Lote " + c.index + ": " + num(c.processed) + " de " + plural(c.ids, "ID", "IDs");
+    });
+  }
+
+  function tick() {
+    var d = data;
+    if (!d || !d.startedAt) return;
+    var live = isLive(d) && !wasOffline;
     var elapsed = d.elapsedMs + (live ? Date.now() - fetchedAt : 0);
-    $("sElapsed").textContent = d.startedAt ? dur(elapsed) : "0s";
-    var total = d.totalIds || 0, done = d.doneIds || 0, eta = "-";
-    if (live && done > 0 && total > done && elapsed > 3000) eta = "~" + dur((total - done) / done * elapsed);
-    if (d.state === "finished") eta = "0s";
-    $("sEta").textContent = eta;
+    var total = d.totalIds || 0, done = d.doneIds || 0;
+    if (live && done > 0 && total > done && elapsed > 3000) {
+      text("time", duration((total - done) / done * elapsed));
+      text("timeLabel", "restantes, " + duration(elapsed) + " até agora");
+    } else {
+      text("time", duration(elapsed));
+      text("timeLabel", d.state === "finished" ? "no total" : "até agora");
+    }
   }
 
-  var logKey = "";
-  function renderLog(logs) {
-    var only = $("errorsOnly").checked;
-    var shown = only ? logs.filter(function (l) { return l.level === "error"; }) : logs;
-    var last = shown.length ? shown[shown.length - 1] : null;
-    var key = only + ":" + shown.length + ":" + (last ? last.t + last.msg : "");
-    if (key === logKey) return;
+  function visibleLogs() {
+    var term = $("search").value.trim().toLowerCase();
+    return (data && data.logs || []).filter(function (l) {
+      return (filter === "all" || l.level === filter) && (!term || l.msg.toLowerCase().indexOf(term) !== -1);
+    });
+  }
+
+  function atEnd() {
+    var box = $("log");
+    return box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+  }
+
+  function renderLog(force) {
+    var all = data && data.logs || [];
+    var count = function (level) { return all.filter(function (l) { return l.level === level; }).length; };
+    text("nError", num(count("error")));
+    text("nWarn", num(count("warn")));
+
+    var logs = visibleLogs(), last = logs[logs.length - 1];
+    var key = logs.length + ":" + (last ? last.t + last.msg : "");
+    if (!force && key === logKey) return;
     logKey = key;
 
-    var box = $("log");
-    var stick = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-    box.textContent = "";
-    if (!shown.length) { box.textContent = only ? "No errors." : "Nothing yet."; return; }
-    shown.forEach(function (l) {
-      var line = document.createElement("div");
-      line.className = l.level;
-      line.textContent = clock(l.t) + "  " + l.msg;
-      box.appendChild(line);
+    var box = $("log"), follow = force || atEnd();
+    var lines = document.createDocumentFragment();
+    logs.forEach(function (l) {
+      var line = document.createElement("div"), time = document.createElement("time"), msg = document.createElement("span");
+      line.className = "line " + l.level;
+      time.textContent = clock(l.t);
+      msg.textContent = l.msg;
+      line.append(time, msg);
+      lines.appendChild(line);
     });
-    if (stick) box.scrollTop = box.scrollHeight;
+    if (!logs.length) {
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = !all.length ? "O que acontecer no reupload aparece aqui." : $("search").value.trim() ? "Nada encontrado para essa busca." : filter === "error" ? "Nenhum erro." : "Nenhum aviso.";
+      lines.appendChild(empty);
+    }
+    box.replaceChildren(lines);
+    if (follow) box.scrollTop = box.scrollHeight;
+    $("copy").disabled = !logs.length;
+    $("toEnd").hidden = atEnd();
   }
 
   function poll() {
     fetch("/status", { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (s) { data = s; fetchedAt = Date.now(); render(); })
-      .catch(function () { $("state").textContent = "can't reach CassFr (is the exe running?)"; })
-      .then(function () { setTimeout(poll, 600); });
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (s) {
+        misses = 0; wasOffline = false;
+        data = s; fetchedAt = Date.now();
+        render();
+      })
+      .catch(function () {
+        if (++misses < 3) return;
+        wasOffline = true;
+        showState("offline");
+        showNotice("O AntFr não está respondendo.", "Confira se o AntFr.exe continua aberto. Esta página reconecta sozinha.");
+      })
+      .then(function () { setTimeout(poll, wasOffline ? 2000 : 600); });
   }
 
-  function fillSettings(res) {
-    var s = res.settings;
-    presets = res.presets || presets;
-    document.querySelectorAll("input[name=preset]").forEach(function (r) { r.checked = r.value === s.preset; });
-    numberFields.forEach(function (k) { $(k).value = s[k]; });
-    $("pollMs").value = String(s.pollMs);
-    $("resumeProgress").checked = !!s.resumeProgress;
-    $("openDashboard").checked = !!s.openDashboard;
-    $("savedCount").textContent = num(res.savedCount);
-    lockNumbers();
+  function showTab(settings) {
+    $("viewProgress").hidden = settings;
+    $("viewSettings").hidden = !settings;
+    [["tabProgress", !settings], ["tabSettings", settings]].forEach(function (t) {
+      if (t[1]) $(t[0]).setAttribute("aria-current", "page"); else $(t[0]).removeAttribute("aria-current");
+    });
+    if (settings && !settingsLoaded) loadSettings();
   }
 
   function selectedPreset() {
@@ -261,66 +463,116 @@ button { font: inherit; }
     return r ? r.value : "custom";
   }
 
-  function lockNumbers() {
-    var custom = selectedPreset() === "custom";
-    numberFields.forEach(function (k) { $(k).disabled = !custom; });
+  function fillSettings(res) {
+    var s = res.settings;
+    presets = res.presets || presets;
+    document.querySelectorAll("input[name=preset]").forEach(function (r) { r.checked = r.value === s.preset; });
+    NUMBERS.forEach(function (k) { $(k).value = s[k]; });
+    var poll = $("pollMs");
+    if (!poll.querySelector('option[value="' + Number(s.pollMs) + '"]')) poll.add(new Option("A cada " + num(s.pollMs) + " ms", s.pollMs));
+    poll.value = String(s.pollMs);
+    $("resumeProgress").checked = s.resumeProgress;
+    $("openDashboard").checked = s.openDashboard;
+    showSaved(res.savedCount);
+    $("numbers").hidden = selectedPreset() !== "custom";
+    $("save").disabled = true;
+  }
+
+  function showSaved(n) {
+    text("savedCount", num(n));
+    $("clearSaved").disabled = !n;
+  }
+
+  function say(message, bad) {
+    text("msg", message);
+    $("msg").className = bad ? "bad" : "";
   }
 
   function loadSettings() {
     fetch("/settings", { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (res) { settingsLoaded = true; fillSettings(res); })
-      .catch(function () { $("msg").textContent = "Could not load settings."; });
-  }
-
-  function say(text, bad) {
-    var m = $("msg"); m.textContent = text; m.className = bad ? "error" : "success";
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (res) { settingsLoaded = true; fillSettings(res); say(""); })
+      .catch(function () { say("Não deu para carregar os ajustes. O AntFr.exe está aberto?", true); });
   }
 
   function post(url, body) {
     return fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-CassFr": "1" },
+      headers: { "Content-Type": "application/json", "X-AntFr": "1" },
       body: JSON.stringify(body || {})
     }).then(function (r) {
-      return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "failed"); return j; });
+      return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "erro " + r.status); return j; });
     });
   }
 
-  document.querySelectorAll("input[name=preset]").forEach(function (r) {
-    r.addEventListener("change", function () {
-      var p = presets[r.value];
-      if (p) numberFields.forEach(function (k) { $(k).value = p[k]; });
-      lockNumbers();
-    });
+  function checkNumbers() {
+    for (var i = 0; i < NUMBERS.length; i++) {
+      var input = $(NUMBERS[i]);
+      if (!input.checkValidity() || input.value === "") {
+        input.focus();
+        return input.parentElement.firstChild.textContent.trim() + ": use de " + num(input.min) + " a " + num(input.max) + ".";
+      }
+    }
+    if (+$("infoRateStart").value > +$("infoRateMax").value) return "Nas consultas, o início não pode passar do máximo.";
+    if (+$("animationRateStart").value > +$("animationRateMax").value) return "Nas animações, o início não pode passar do máximo.";
+    return "";
+  }
+
+  $("form").addEventListener("input", function (e) {
+    if (e.target.name === "preset") {
+      var p = presets[e.target.value];
+      if (p) NUMBERS.forEach(function (k) { $(k).value = p[k]; });
+      $("numbers").hidden = e.target.value !== "custom";
+    }
+    $("save").disabled = false;
+    say("Alterações não salvas");
   });
 
   $("form").addEventListener("submit", function (e) {
     e.preventDefault();
+    var problem = selectedPreset() === "custom" ? checkNumbers() : "";
+    if (problem) { say(problem, true); return; }
     var body = {
       preset: selectedPreset(),
       pollMs: Number($("pollMs").value),
       resumeProgress: $("resumeProgress").checked,
       openDashboard: $("openDashboard").checked
     };
-    numberFields.forEach(function (k) { body[k] = Number($(k).value); });
+    NUMBERS.forEach(function (k) { body[k] = Number($(k).value); });
+    $("save").disabled = true;
     post("/settings", body)
-      .then(function (res) { fillSettings(res); say("Saved."); })
-      .catch(function (err) { say(err.message, true); });
+      .then(function (res) { fillSettings(res); say("Ajustes salvos. Valem a partir do próximo reupload."); })
+      .catch(function (err) { $("save").disabled = false; say("Não salvou: " + err.message, true); });
   });
 
   $("clearSaved").addEventListener("click", function () {
-    if (!confirm("Forget every saved id? Next run will upload them again.")) return;
+    if (!confirm("Apagar os IDs salvos? No próximo reupload, tudo será enviado de novo.")) return;
     post("/settings/clear-progress")
-      .then(function (r) { $("savedCount").textContent = "0"; say("Cleared " + num(r.removed) + " saved ids."); })
-      .catch(function (err) { say(err.message, true); });
+      .then(function (r) { showSaved(0); say(plural(r.removed, "ID salvo apagado.", "IDs salvos apagados.")); })
+      .catch(function (err) { say("Não apagou: " + err.message, true); });
   });
 
-  $("tabProgress").addEventListener("click", function () { showTab("progress"); });
-  $("tabSettings").addEventListener("click", function () { showTab("settings"); });
-  $("errorsOnly").addEventListener("change", function () { logKey = ""; render(); });
+  document.querySelectorAll("[data-filter]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      filter = b.dataset.filter;
+      document.querySelectorAll("[data-filter]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+      renderLog(true);
+    });
+  });
+  $("search").addEventListener("input", function () { renderLog(true); });
+  $("log").addEventListener("scroll", function () { $("toEnd").hidden = atEnd(); });
+  $("toEnd").addEventListener("click", function () { $("log").scrollTop = $("log").scrollHeight; });
+  $("copy").addEventListener("click", function () {
+    var content = visibleLogs().map(function (l) { return clock(l.t) + "  " + l.msg; }).join("\n");
+    navigator.clipboard.writeText(content).then(
+      function () { text("copy", "Copiado"); },
+      function () { text("copy", "Não copiou"); }
+    ).then(function () { setTimeout(function () { text("copy", "Copiar"); }, 1500); });
+  });
+  $("tabProgress").addEventListener("click", function () { showTab(false); });
+  $("tabSettings").addEventListener("click", function () { showTab(true); });
 
-  setInterval(clockTick, 1000);
+  setInterval(tick, 1000);
   poll();
 })();
 </script>

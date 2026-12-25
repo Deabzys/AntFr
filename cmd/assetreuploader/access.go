@@ -10,8 +10,8 @@ import (
 )
 
 const (
-	tokenHeader = "X-CassFr-Token"
-	tokenCookie = "cassfr_token"
+	tokenHeader = "X-AntFr-Token"
+	tokenCookie = "antfr_token"
 	tokenQuery  = "token"
 )
 
@@ -38,7 +38,7 @@ func checkBindSettings(host, token string) error {
 }
 
 // withAccessControl requires the token on every request when one is configured.
-// The token is accepted as the X-CassFr-Token header, as a cookie, or as ?token=
+// The token is accepted as the X-AntFr-Token header, as a cookie, or as ?token=
 // (a valid ?token= sets the cookie so the dashboard keeps working in a browser).
 // With a token set it also answers CORS preflights so a browser-based Studio
 // can reach the program; without a token no CORS headers are ever sent.
@@ -80,7 +80,7 @@ func withAccessControl(token string, next http.Handler) http.Handler {
 			})
 		}
 		if !ok {
-			http.Error(w, "CassFr: missing or wrong access token", http.StatusUnauthorized)
+			http.Error(w, "AntFr: missing or wrong access token", http.StatusUnauthorized)
 			return
 		}
 		next.ServeHTTP(w, r)

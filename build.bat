@@ -1,13 +1,17 @@
 @echo off
+rem Builds dist\AntFr.exe and dist\AntFr.rbxmx. Needs Go and Python.
 cd /d "%~dp0"
 set "PATH=%PATH%;C:\Program Files\Go\bin"
-go build -ldflags="-X main.CompatiblePluginVersion=1.4.0" -o CassFr.exe ./cmd/assetreuploader
-if errorlevel 1 (
-  echo.
-  echo Build failed. Copy the error above and send it over.
-  pause
-  exit /b 1
-)
+set /p VERSION=<plugin\Version.txt
+go build -trimpath -ldflags="-s -w -X main.Version=%VERSION% -X main.CompatiblePluginVersion=%VERSION%" -o dist\AntFr.exe .\cmd\assetreuploader || goto failed
+python tools\build_plugin.py || goto failed
 echo.
-echo Done: CassFr.exe is in this folder. Run it to start CassFr 1.4.0.
+echo Done: AntFr %VERSION% is in the dist folder.
 pause
+exit /b 0
+
+:failed
+echo.
+echo Build failed. The error is above.
+pause
+exit /b 1

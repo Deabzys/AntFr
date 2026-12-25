@@ -14,9 +14,9 @@ import (
 	"github.com/kartFr/Asset-Reuploader/internal/app/assets/shared/assetutils"
 	"github.com/kartFr/Asset-Reuploader/internal/app/assets/shared/clientutils"
 	"github.com/kartFr/Asset-Reuploader/internal/app/assets/shared/uploaderror"
-	"github.com/kartFr/Asset-Reuploader/internal/app/convert"
 	"github.com/kartFr/Asset-Reuploader/internal/app/config"
 	"github.com/kartFr/Asset-Reuploader/internal/app/context"
+	"github.com/kartFr/Asset-Reuploader/internal/app/convert"
 	"github.com/kartFr/Asset-Reuploader/internal/app/progress"
 	"github.com/kartFr/Asset-Reuploader/internal/app/request"
 	"github.com/kartFr/Asset-Reuploader/internal/app/response"
@@ -84,7 +84,7 @@ func Reupload(ctx *context.Context, r *request.Request) {
 	var idsProcessed progress.Counter
 
 	if r.AnimationConvert != "" {
-		logger.Println("Converting animations (" + convert.Label(r.AnimationConvert) + "). Keep Studio open with the CassFr plugin.")
+		logger.Println("Converting animations (" + convert.Label(r.AnimationConvert) + "). Keep Studio open with the AntFr plugin.")
 	}
 
 	defaultPlaceIDs := append([]int64(nil), r.DefaultPlaceIDs...)

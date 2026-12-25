@@ -24,7 +24,7 @@ local function checkConnectionStatus(self: Connection)
     local delaySeconds = self._interval
     if not connected then
         self._failedPolls += 1
-        warn(`CassFr: could not reach the program ({self._failedPolls}/{MAX_FAILED_POLLS}): {data}`)
+        warn(`AntFr: could not reach the program ({self._failedPolls}/{MAX_FAILED_POLLS}): {data}`)
         if self._failedPolls >= MAX_FAILED_POLLS then
             if self.onDisconnect then self.onDisconnect() end
             self:Destroy()
@@ -35,7 +35,7 @@ local function checkConnectionStatus(self: Connection)
         self._failedPolls = 0
         if self.onDataRecieved then
             local handled, err = pcall(self.onDataRecieved, data :: string)
-            if not handled then warn("CassFr: error while handling new ids:", err) end
+            if not handled then warn("AntFr: error while handling new ids:", err) end
         end
     end
     if self._destroyed then return end

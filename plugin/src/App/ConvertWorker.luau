@@ -1,5 +1,5 @@
 --!nonstrict
--- Talks to the CassFr program while a reupload runs: asks for animations that need converting,
+-- Talks to the AntFr program while a reupload runs: asks for animations that need converting,
 -- converts them with AnimationConverter and sends the result back.
 local HttpService = game:GetService("HttpService")
 

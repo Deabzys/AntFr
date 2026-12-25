@@ -69,7 +69,7 @@ func printChunkBanner(r *request.RawRequest) {
 		chunkIndex, chunkCount = 1, 1
 	}
 
-	color.Info.Println(fmt.Sprintf("CassFr | chunk %d/%d | %d ids", chunkIndex, chunkCount, len(r.IDs)))
+	color.Info.Println(fmt.Sprintf("AntFr | chunk %d/%d | %d ids", chunkIndex, chunkCount, len(r.IDs)))
 	color.Info.Println("Dashboard: http://localhost:" + config.Get("port") + "/ui")
 	fmt.Println()
 }
