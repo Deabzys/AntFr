@@ -179,7 +179,12 @@ function Tab.Choice(self: Tab, options: { { id: string, text: string } }, select
 		for id, segment in segments do
 			local on = id == selected
 			segment.BackgroundTransparency = if on then 0 else 1
-			Theme.bind(segment, buttonTheme(on))
+			Theme.bind(segment, {
+				BackgroundColor3 = "SelectedColor",
+				TextColor3 = if on then "TextColor" else "DimmedTextColor",
+				FontFace = if on then "BoldFont" else "Font",
+				TextSize = "TextSize",
+			})
 		end
 	end
 
@@ -330,7 +335,7 @@ function Tab.List(self: Tab, emptyText: string): List
 			Parent = row,
 		})
 		local remove = make("TextButton", {
-			Text = "Remover",
+			Text = "Remove",
 			BackgroundTransparency = 1,
 			Position = UDim2.new(1, -76, 0, 0),
 			Size = UDim2.new(0, 70, 1, 0),
@@ -381,7 +386,7 @@ function Tab.Swatch(self: Tab, name: string, colors: { Color3 }, onClick: () -> 
 		Parent = row,
 	})
 	local using = make("TextLabel", {
-		Text = "Em uso",
+		Text = "In use",
 		BackgroundTransparency = 1,
 		Position = UDim2.new(1, -70, 0, 0),
 		Size = UDim2.new(0, 60, 1, 0),

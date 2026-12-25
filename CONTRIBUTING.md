@@ -1,6 +1,6 @@
 # Contributing
 
-Contributions and forks are welcome. Code, comments and documentation are in English. The interface is in Brazilian Portuguese.
+Contributions and forks are welcome. Code, comments, documentation and the interface are in English.
 
 ## Bugs and suggestions
 

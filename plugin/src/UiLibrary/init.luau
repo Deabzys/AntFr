@@ -1,6 +1,6 @@
 --!strict
--- The plugin window: a menu on the left, the open page on the right and a status bar
--- at the bottom. Everything is built from code and uses no uploaded images.
+-- The plugin window: a header with the current state, a menu on the left and the open page
+-- on the right. Everything is built from code and uses no uploaded images.
 local UiLibrary = {}
 UiLibrary.__index = UiLibrary
 
@@ -10,9 +10,9 @@ local Theme = require("./UiLibrary/Theme")
 local make = require("./UiLibrary/Make")
 
 local MENU_WIDTH = 132
-local STATUS_HEIGHT = 30
+local HEADER_HEIGHT = 44
 local MAX_TOASTS = 3
-local READY = "Pronto"
+local READY = "Ready"
 
 export type ToastKind = "info" | "success" | "error"
 type MenuItem = { tab: Tab.Tab, button: TextButton, marker: Frame }
@@ -42,7 +42,7 @@ local function select(self: Ui, chosen: MenuItem)
 		item.button.BackgroundTransparency = if on then 0 else 1
 		Theme.bind(item.button, {
 			BackgroundColor3 = "SelectedColor",
-			TextColor3 = "MenuTextColor",
+			TextColor3 = if on then "MenuTextColor" else "MenuDimmedTextColor",
 			FontFace = if on then "BoldFont" else "Font",
 			TextSize = "TextSize",
 		})
@@ -115,7 +115,7 @@ function UiLibrary.Notify(self: Ui, kind: ToastKind, message: string)
 		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		corner = 5,
-		stroke = if kind == "error" then "ErrorColor" elseif kind == "success" then "ToggleBackgroundColor" else "BorderColor",
+		stroke = if kind == "error" then "ErrorColor" else "BorderColor",
 		padding = { 9, 12, 9, 12 },
 		theme = { BackgroundColor3 = "BackgroundColor", TextColor3 = "TextColor", FontFace = "Font", TextSize = "TextSize" },
 		Parent = self._toasts,
@@ -132,6 +132,7 @@ function UiLibrary.SetStatus(self: Ui, status: string?)
 	self._status.Text = status or READY
 	if not status then
 		self._count.Text = ""
+		self._count.Visible = false
 		self._bar.Visible = false
 	end
 end
@@ -142,8 +143,9 @@ function UiLibrary.SetProgress(self: Ui, done: number, total: number)
 	end
 	local ratio = math.clamp(done / total, 0, 1)
 	self._bar.Visible = true
+	self._count.Visible = true
 	self._fill.Size = UDim2.fromScale(ratio, 1)
-	self._count.Text = `{math.min(done, total)} de {total} ({math.floor(ratio * 100)}%)`
+	self._count.Text = `{math.min(done, total)} of {total} ({math.floor(ratio * 100)}%)`
 end
 
 function UiLibrary.Destroy(self: Ui)
@@ -159,94 +161,96 @@ function UiLibrary.new(parent: Instance, plugin: Plugin): Ui
 		Size = UDim2.fromScale(1, 1),
 		theme = { BackgroundColor3 = "ForegroundColor" },
 	})
-	local menu = make("ScrollingFrame", {
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		CanvasSize = UDim2.new(),
-		ScrollBarThickness = 0,
-		ScrollingDirection = Enum.ScrollingDirection.Y,
-		Size = UDim2.new(0, MENU_WIDTH, 1, -STATUS_HEIGHT),
-		padding = { 6, 0, 10, 0 },
-		theme = { BackgroundColor3 = "MenuColor" },
+	local header = make("Frame", {
+		Size = UDim2.new(1, 0, 0, HEADER_HEIGHT),
+		theme = { BackgroundColor3 = "HeaderColor" },
 		Parent = root,
 	})
-	make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Parent = menu })
-	local brand = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 46), Parent = menu })
 	local logo = Logo.paint()
 	if logo then
 		make("ImageLabel", {
 			BackgroundTransparency = 1,
 			ImageContent = logo,
-			Position = UDim2.fromOffset(10, 4),
+			Position = UDim2.fromOffset(8, 4),
 			Size = UDim2.fromOffset(36, 36), -- half of the size in LogoPixels
-			Parent = brand,
+			Parent = header,
 		})
 	end
 	make("TextLabel", {
 		Text = "AntFr",
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(if logo then 54 else 12, 0),
-		Size = UDim2.new(1, -54, 1, 0),
+		Position = UDim2.fromOffset(if logo then 50 else 12, 0),
+		Size = UDim2.new(0, MENU_WIDTH - 50, 1, 0),
 		TextXAlignment = Enum.TextXAlignment.Left,
-		theme = { TextColor3 = "MenuTextColor", FontFace = "BoldFont", TextSize = "TitleSize" },
-		Parent = brand,
+		theme = { TextColor3 = "HeaderTextColor", FontFace = "BoldFont", TextSize = "TitleSize" },
+		Parent = header,
 	})
-	make("Frame", {
-		Position = UDim2.fromOffset(MENU_WIDTH, 0),
-		Size = UDim2.new(0, 1, 1, -STATUS_HEIGHT),
-		theme = { BackgroundColor3 = "BorderColor" },
-		Parent = root,
-	})
-	local pages = make("Frame", {
+	local state = make("Frame", {
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(MENU_WIDTH + 1, 0),
-		Size = UDim2.new(1, -MENU_WIDTH - 1, 1, -STATUS_HEIGHT),
-		Parent = root,
+		ClipsDescendants = true,
+		Position = UDim2.fromOffset(MENU_WIDTH, 0),
+		Size = UDim2.new(1, -MENU_WIDTH - 18, 1, 0),
+		Parent = header,
 	})
-
-	local footer = make("Frame", {
-		Position = UDim2.new(0, 0, 1, -STATUS_HEIGHT),
-		Size = UDim2.new(1, 0, 0, STATUS_HEIGHT),
-		theme = { BackgroundColor3 = "MenuColor" },
-		Parent = root,
+	make("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Right,
+		Padding = UDim.new(0, 12),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Parent = state,
 	})
-	make("Frame", { Size = UDim2.new(1, 0, 0, 1), theme = { BackgroundColor3 = "BorderColor" }, Parent = footer })
+	local function stateLabel(text: string, font: string, order: number): TextLabel
+		return make("TextLabel", {
+			Text = text,
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundTransparency = 1,
+			LayoutOrder = order,
+			Size = UDim2.fromScale(0, 1),
+			theme = { TextColor3 = "HeaderTextColor", FontFace = font, TextSize = "SmallSize" },
+			Parent = state,
+		})
+	end
+	local status = stateLabel(READY, "Font", 1)
+	local count = stateLabel("", "BoldFont", 2)
+	count.Visible = false
 	local bar = make("Frame", {
+		BackgroundTransparency = 0.7,
+		Position = UDim2.new(0, 0, 1, -3),
 		Size = UDim2.new(1, 0, 0, 3),
 		Visible = false,
-		theme = { BackgroundColor3 = "SelectedColor" },
-		Parent = footer,
+		theme = { BackgroundColor3 = "HeaderTextColor" },
+		Parent = header,
 	})
 	local fill = make("Frame", {
 		Size = UDim2.fromScale(0, 1),
-		theme = { BackgroundColor3 = "MenuMarkerColor" },
+		theme = { BackgroundColor3 = "HeaderTextColor" },
 		Parent = bar,
 	})
-	local footerText = { TextColor3 = "MenuTextColor", FontFace = "Font", TextSize = "SmallSize" }
-	local status = make("TextLabel", {
-		Text = READY,
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(12, 3),
-		Size = UDim2.new(0.55, -12, 1, -3),
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		theme = footerText,
-		Parent = footer,
+
+	local menu = make("ScrollingFrame", {
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		CanvasSize = UDim2.new(),
+		Position = UDim2.fromOffset(0, HEADER_HEIGHT),
+		ScrollBarThickness = 0,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		Size = UDim2.new(0, MENU_WIDTH, 1, -HEADER_HEIGHT),
+		padding = { 8, 0, 10, 0 },
+		theme = { BackgroundColor3 = "MenuColor" },
+		Parent = root,
 	})
-	local count = make("TextLabel", {
-		Text = "",
+	make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Parent = menu })
+	local pages = make("Frame", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0.55, 0, 0, 3),
-		Size = UDim2.new(0.45, -12, 1, -3),
-		TextXAlignment = Enum.TextXAlignment.Right,
-		theme = footerText,
-		Parent = footer,
+		Position = UDim2.fromOffset(MENU_WIDTH, HEADER_HEIGHT),
+		Size = UDim2.new(1, -MENU_WIDTH, 1, -HEADER_HEIGHT),
+		Parent = root,
 	})
 
 	local toasts = make("Frame", {
 		AnchorPoint = Vector2.new(1, 1),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
-		Position = UDim2.new(1, -12, 1, -STATUS_HEIGHT - 10),
+		Position = UDim2.new(1, -12, 1, -12),
 		Size = UDim2.fromOffset(280, 0),
 		ZIndex = 10,
 		Parent = root,

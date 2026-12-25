@@ -5,13 +5,13 @@ local UiLibrary = require("../../UiLibrary")
 local HttpService = game:GetService("HttpService")
 
 return function(ui: UiLibrary.Ui, plugin: Plugin)
-	local tab = ui:CreateTab("AntFr", "Ajustes", "Como o plugin encontra o AntFr.exe. Neste computador, o padrão já funciona.")
+	local tab = ui:CreateTab("AntFr", "Settings", "How the plugin finds AntFr.exe. On this computer, the defaults already work.")
 
 	local port: any
-	port = tab:Input("Porta", tostring(plugin:GetSetting("Port")), "38073", function(text)
+	port = tab:Input("Port", tostring(plugin:GetSetting("Port")), "38073", function(text)
 		local number = tonumber(text)
 		if not number or number % 1 ~= 0 or number < 1024 or number > 49151 then
-			ui:Notify("error", "A porta vai de 1024 a 49151.")
+			ui:Notify("error", "The port goes from 1024 to 49151.")
 			port:SetText(tostring(plugin:GetSetting("Port")))
 			return
 		end
@@ -29,7 +29,7 @@ return function(ui: UiLibrary.Ui, plugin: Plugin)
 	local token: any
 	local function tokenHint(): string
 		local saved = plugin:GetSetting("Token")
-		return if type(saved) == "string" and saved ~= "" then "Definido. Digite outro para trocar" else "Só para outro aparelho"
+		return if type(saved) == "string" and saved ~= "" then "Set. Type another to change it" else "Only for another device"
 	end
 	token = tab:Input("Token", "", tokenHint(), function(text)
 		if text == "" then
@@ -42,7 +42,7 @@ return function(ui: UiLibrary.Ui, plugin: Plugin)
 
 	tab:Buttons({
 		{
-			text = "Testar conexão",
+			text = "Test connection",
 			onClick = function()
 				local endpoint = Endpoint.fromPlugin(plugin)
 				local reached, body = pcall(HttpService.GetAsync, HttpService, `{endpoint.base}/status`, true, endpoint.headers)
@@ -51,16 +51,16 @@ return function(ui: UiLibrary.Ui, plugin: Plugin)
 					parsed, status = pcall(HttpService.JSONDecode, HttpService, body)
 				end
 				if parsed and type(status) == "table" and type(status.version) == "string" then
-					ui:Notify("success", `Conectado ao {status.version}.`)
+					ui:Notify("success", `Connected to {status.version}.`)
 				elseif reached then
-					ui:Notify("error", `Outro programa está respondendo em {endpoint.base}.`)
+					ui:Notify("error", `Another program is answering at {endpoint.base}.`)
 				else
-					ui:Notify("error", `Sem resposta em {endpoint.base}. Abra o AntFr.exe e confira porta, host e token.`)
+					ui:Notify("error", `No answer at {endpoint.base}. Open AntFr.exe and check the port, host and token.`)
 				end
 			end,
 		},
 		{
-			text = "Apagar token",
+			text = "Clear token",
 			onClick = function()
 				plugin:SetSetting("Token", "")
 				token.box.PlaceholderText = tokenHint()
@@ -68,8 +68,8 @@ return function(ui: UiLibrary.Ui, plugin: Plugin)
 		},
 	}, true)
 
-	tab:Heading("Depois do reupload")
-	tab:Toggle("Salvar JSON com os IDs antigos e novos", plugin:GetSetting("ExportJSON") == true, function(state)
+	tab:Heading("After the reupload")
+	tab:Toggle("Save a JSON with the old and new IDs", plugin:GetSetting("ExportJSON") == true, function(state)
 		plugin:SetSetting("ExportJSON", state)
 	end)
 end

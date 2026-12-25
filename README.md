@@ -7,7 +7,7 @@
 
 Reuploads the assets of a Roblox game to the account or group that owns it, then replaces the old IDs with the new ones inside Studio. Made by **Anthill**.
 
-It has two parts: a Roblox Studio plugin and a small Windows program that does the uploading on your computer. The interface is in Brazilian Portuguese.
+It has two parts: a Roblox Studio plugin and a small Windows program that does the uploading on your computer.
 
 [**Download the latest version**](../../releases/latest)
 
@@ -18,7 +18,7 @@ It has two parts: a Roblox Studio plugin and a small Windows program that does t
 - **Animations, sounds, meshes, game passes and developer products.**
 - **Big games.** Roblox limits how much a plugin can send at once, so the IDs go in chunks, one after the other.
 - **Saved progress.** If Studio closes halfway, the next run applies the finished IDs and only uploads the rest. This doesn't cover sounds.
-- **IDs inside code.** It can also look in scripts and in `StringValue`, `IntValue` and `NumberValue` objects. Turn it on in **Filtros**.
+- **IDs inside code.** It can also look in scripts and in `StringValue`, `IntValue` and `NumberValue` objects. Turn it on in **Filters**.
 - **R15 and R6.** Animations can be converted between rigs before the upload. R15 to R6 is approximate, because R6 has no elbows, knees, hands or feet.
 - **Live page.** Progress, speed and errors, at `http://localhost:38073/ui`.
 
@@ -40,7 +40,7 @@ The program isn't signed, so Windows may show a SmartScreen warning. Every relea
    - your `.ROBLOSECURITY` cookie;
    - an [Open Cloud API key](https://create.roblox.com/dashboard/credentials?activeTab=ApiKeysTab) with write access to the **Assets** API.
 2. Open your game in Studio. It must be published.
-3. Open AntFr in the **Plugins** tab, pick the asset type and press **Reupar tudo**. To do only what is selected, press **Reupar seleção**.
+3. Open AntFr in the **Plugins** tab, pick the asset type and press **Reupload all**. To do only what is selected, press **Reupload selection**.
 4. Keep Studio and the program open until it finishes.
 
 Try it on a copy of your game first. It changes IDs across the whole place.
@@ -57,9 +57,9 @@ To revoke access, log out of Roblox in the browser session the cookie came from,
 
 ## Themes
 
-The default is Anthill red and white. **Temas** also has **Anthill escuro**, one that follows Studio, and four more.
+The default uses the black, white and red of Anthill. **Themes** also has **Anthill Light**, one that follows Studio, and four more.
 
-![The Anthill escuro theme](docs/images/plugin-dark.png)
+![The Anthill Light theme](docs/images/plugin-light.png)
 
 You can import your own from a JSON file. Only `Name` is required, and colors are `[red, green, blue]`:
 
@@ -80,7 +80,7 @@ You can import your own from a JSON file. Only `Name` is required, and colors ar
 }
 ```
 
-`MenuColor`, `MenuTextColor`, `MenuDimmedTextColor` and `MenuMarkerColor` change only the menu and the status bar.
+`MenuColor`, `MenuTextColor`, `MenuDimmedTextColor` and `MenuMarkerColor` change only the menu. `HeaderColor` and `HeaderTextColor` change only the bar at the top.
 
 ## Settings
 
@@ -88,7 +88,7 @@ The live page has a settings tab with speed presets. They are saved to `config.i
 
 | Key | Default | What it does |
 | --- | --- | --- |
-| `port` | `38073` | Port the plugin connects to. Change it in the plugin's **Ajustes** too. |
+| `port` | `38073` | Port the plugin connects to. Change it in the plugin's **Settings** too. |
 | `open_dashboard` | `true` | Opens the live page when a reupload starts. |
 | `resume_progress` | `true` | Reuses IDs that were already uploaded. |
 | `info_rate_start`, `info_rate_max` | `300`, `900` | Asset lookups per minute, 50 IDs each. |
@@ -106,7 +106,7 @@ You need [Go](https://go.dev/dl/) 1.23 or newer and Python 3. On Windows, run `b
 
 ```
 go test ./...
-go build -trimpath -ldflags="-s -w -X main.CompatiblePluginVersion=1.5.0" -o dist/AntFr.exe ./cmd/assetreuploader
+go build -trimpath -ldflags="-s -w -X main.CompatiblePluginVersion=1.5.1" -o dist/AntFr.exe ./cmd/assetreuploader
 python tools/build_plugin.py
 ```
 

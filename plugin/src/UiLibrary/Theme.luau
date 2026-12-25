@@ -17,12 +17,15 @@ local DEFAULTS: RawTheme = {
 	ErrorColor = { Enum.StudioStyleGuideColor.ErrorText.Name },
 }
 
--- The menu and the status bar have their own colors. A theme without them uses these.
-local MENU_FALLBACKS = {
-	MenuColor = "BackgroundColor",
-	MenuTextColor = "TextColor",
-	MenuDimmedTextColor = "DimmedTextColor",
-	MenuMarkerColor = "ToggleBackgroundColor",
+-- The menu and the header can have their own colors. A theme without them uses these,
+-- which are filled in from top to bottom.
+local OPTIONAL_COLORS = {
+	{ key = "MenuColor", fallback = "BackgroundColor" },
+	{ key = "MenuTextColor", fallback = "TextColor" },
+	{ key = "MenuDimmedTextColor", fallback = "DimmedTextColor" },
+	{ key = "MenuMarkerColor", fallback = "ToggleBackgroundColor" },
+	{ key = "HeaderColor", fallback = "MenuColor" },
+	{ key = "HeaderTextColor", fallback = "MenuTextColor" },
 }
 
 export type RawTheme = { [string]: any }
@@ -30,33 +33,34 @@ export type Theme = { [string]: any }
 
 -- Always available, and their names can't be taken by imported themes.
 local BUILT_IN: { [string]: RawTheme } = {
+	-- The red of the logo with the blacks and whites of the Anthill site.
 	Anthill = {
 		Name = "Anthill",
-		BackgroundColor = { 255, 255, 255 },
+		BackgroundColor = { 11, 11, 13 },
+		ForegroundColor = { 17, 17, 20 },
+		BorderColor = { 58, 58, 68 },
+		UnselectedColor = { 28, 28, 34 },
+		SelectedColor = { 44, 44, 53 },
+		TextColor = { 245, 245, 247 },
+		DimmedTextColor = { 161, 161, 170 },
+		ToggleBackgroundColor = { 202, 17, 48 },
+		ErrorColor = { 255, 158, 104 },
+		HeaderColor = { 202, 17, 48 },
+		HeaderTextColor = { 255, 255, 255 },
+	},
+	["Anthill Light"] = {
+		Name = "Anthill Light",
+		BackgroundColor = { 244, 244, 246 },
 		ForegroundColor = { 255, 255, 255 },
-		BorderColor = { 226, 206, 211 },
-		UnselectedColor = { 250, 242, 244 },
-		SelectedColor = { 152, 10, 33 },
-		TextColor = { 32, 20, 24 },
-		DimmedTextColor = { 109, 88, 94 },
+		BorderColor = { 210, 210, 217 },
+		UnselectedColor = { 246, 246, 248 },
+		SelectedColor = { 225, 225, 231 },
+		TextColor = { 20, 20, 24 },
+		DimmedTextColor = { 92, 92, 102 },
 		ToggleBackgroundColor = { 202, 17, 48 },
 		ErrorColor = { 154, 61, 0 },
-		MenuColor = { 202, 17, 48 },
-		MenuTextColor = { 255, 255, 255 },
-		MenuDimmedTextColor = { 255, 222, 227 },
-		MenuMarkerColor = { 255, 255, 255 },
-	},
-	["Anthill escuro"] = {
-		Name = "Anthill escuro",
-		BackgroundColor = { 16, 12, 13 },
-		ForegroundColor = { 112, 8, 27 },
-		BorderColor = { 168, 48, 68 },
-		UnselectedColor = { 80, 5, 19 },
-		SelectedColor = { 202, 17, 48 },
-		TextColor = { 255, 247, 248 },
-		DimmedTextColor = { 230, 190, 197 },
-		ToggleBackgroundColor = { 255, 255, 255 },
-		ErrorColor = { 255, 190, 120 },
+		HeaderColor = { 202, 17, 48 },
+		HeaderTextColor = { 255, 255, 255 },
 	},
 	Studio = { Name = "Studio" },
 }
@@ -73,27 +77,27 @@ local function getFont(raw: any): Font
 	if type(raw) == "string" then
 		return Font.fromName(raw)
 	end
-	assert(type(raw) == "table" and type(raw[1]) == "string", "Font inválida")
+	assert(type(raw) == "table" and type(raw[1]) == "string", "Font is not valid")
 
 	local weight = Enum.FontWeight:FromName(raw[2] or "Regular")
 	local style = Enum.FontStyle:FromName(raw[3] or "Normal")
-	assert(weight and style, "Font tem peso ou estilo inválido")
+	assert(weight and style, "Font has a weight or style that doesn't exist")
 	return Font.fromName(raw[1], weight :: any, style :: any)
 end
 
 local function getColor(key: string, value: any): Color3
-	assert(type(value) == "table", `{key} precisa ser uma lista`)
+	assert(type(value) == "table", `{key} must be a list`)
 
 	if type(value[1]) == "string" then
 		local color = Enum.StudioStyleGuideColor:FromName(value[1])
 		local modifier = Enum.StudioStyleGuideModifier:FromName(value[2] or "Default")
-		assert(color and modifier, `{key} usa uma cor do Studio que não existe`)
+		assert(color and modifier, `{key} uses a Studio color that doesn't exist`)
 		return (settings().Studio.Theme :: StudioTheme):GetColor(color :: any, modifier :: any)
 	end
 
-	assert(#value == 3, `{key} precisa de 3 números`)
+	assert(#value == 3, `{key} needs 3 numbers`)
 	for _, channel in value do
-		assert(type(channel) == "number", `{key} precisa de 3 números`)
+		assert(type(channel) == "number", `{key} needs 3 numbers`)
 	end
 	return Color3.fromRGB(value[1], value[2], value[3])
 end
@@ -134,7 +138,7 @@ local function resolve(raw: RawTheme, id: string): Theme
 		if key == "Font" then
 			theme.Font = getFont(value)
 		elseif key == "TextSize" then
-			assert(type(value) == "number", "TextSize precisa ser um número")
+			assert(type(value) == "number", "TextSize must be a number")
 			theme.TextSize = math.clamp(value, 10, 22)
 		else
 			theme[key] = getColor(key, value)
@@ -150,8 +154,9 @@ local function resolve(raw: RawTheme, id: string): Theme
 		theme.BackgroundColor,
 		theme.UnselectedColor,
 	})
-	for key, fallback in MENU_FALLBACKS do
-		theme[key] = if raw[key] ~= nil then getColor(key, raw[key]) else theme[fallback]
+	for _, color in OPTIONAL_COLORS do
+		local value = raw[color.key]
+		theme[color.key] = if value ~= nil then getColor(color.key, value) else theme[color.fallback]
 	end
 	theme.MenuDimmedTextColor = readable(theme.MenuDimmedTextColor, theme.MenuTextColor, { theme.MenuColor })
 
@@ -180,7 +185,7 @@ end
 
 local function apply(id: string)
 	local raw = themes[id]
-	assert(raw, "tema não existe")
+	assert(raw, "the theme doesn't exist")
 
 	currentTheme = resolve(raw, id)
 	for instance, map in bindings do
@@ -209,9 +214,9 @@ end
 
 -- Saves a theme under its own name, so adding it again replaces it.
 function Theme.add(raw: RawTheme): string
-	assert(type(raw) == "table" and type(raw.Name) == "string" and raw.Name ~= "", "o tema precisa de um Name")
+	assert(type(raw) == "table" and type(raw.Name) == "string" and raw.Name ~= "", "the theme needs a Name")
 	local id = raw.Name
-	assert(not BUILT_IN[id], `o nome {id} é reservado`)
+	assert(not BUILT_IN[id], `the name {id} is reserved`)
 	resolve(raw, id)
 
 	themes[id] = raw
@@ -237,6 +242,9 @@ function Theme.init(currentPlugin: Plugin)
 
 	-- a saved theme that no longer loads must not take the whole plugin down
 	local id = plugin:GetSetting(SELECTED_SETTING)
+	if id == "Anthill escuro" then -- 1.5.0 had a dark theme apart, now the default is dark
+		id = "Anthill"
+	end
 	if type(id) ~= "string" or not pcall(apply, id) then
 		apply(DEFAULT_THEME)
 	end

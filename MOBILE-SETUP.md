@@ -20,7 +20,7 @@ On the computer:
 On the phone:
 
 5. Install `AntFr.rbxmx` in your Studio app for phones, such as Rustudio.
-6. In the plugin, open **Ajustes**. Put the computer's address in **Host** and the password in **Token**, pressing Enter after each.
+6. In the plugin, open **Settings**. Put the computer's address in **Host** and the password in **Token**, pressing Enter after each.
 7. Reupload as usual.
 
 If it can't connect, check that both devices are on the same Wi-Fi and that the computer's firewall allows AntFr.

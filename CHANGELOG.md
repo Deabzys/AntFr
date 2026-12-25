@@ -1,3 +1,11 @@
+# [1.5.1] - AntFr (2026-12-25)
+
+The plugin and the dashboard are now in English. The plugin and the program must both be 1.5.1.
+
+- New colors, the same as the Anthill logo and site: neutral blacks and whites, with red only in the top bar and the main button. The default theme is dark, and "Anthill Light" is the light one. "Anthill escuro" from 1.5.0 is gone, and whoever used it gets the default.
+- The plugin shows the logo, the current state and the live count in a bar at the top, instead of a status bar at the bottom.
+- Themes can color that bar with `HeaderColor` and `HeaderTextColor`.
+
 # [1.5.0] - AntFr (2026-12-25)
 
 First AntFr release, based on CassFr 1.4.0 and its remote host changes. The plugin and the program must both be 1.5.0.

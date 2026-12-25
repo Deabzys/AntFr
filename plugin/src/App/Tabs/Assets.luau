@@ -8,7 +8,7 @@ local UiLibrary = require("../../UiLibrary")
 
 local Selection = game:GetService("Selection")
 
-local GROUP = "Reupar"
+local GROUP = "Reupload"
 local VALUE_CLASSES = { "StringValue", "NumberValue", "IntValue", "LuaSourceContainer" }
 local MESH_CLASSES = { MeshParts = "MeshPart", SpecialMeshes = "SpecialMesh", CharacterMeshes = "CharacterMesh" }
 
@@ -19,7 +19,7 @@ return function(ui: UiLibrary.Ui, plugin: Plugin)
 	local function addButtons(tab: any, assetType: AssetType, classesInGame: () -> { string }, selectable: { string }, prepare: (() -> boolean)?)
 		tab:Buttons({
 			{
-				text = "Reupar tudo",
+				text = "Reupload all",
 				onClick = function()
 					if prepare and not prepare() then
 						return
@@ -32,11 +32,11 @@ return function(ui: UiLibrary.Ui, plugin: Plugin)
 				end,
 			},
 			{
-				text = "Reupar seleção",
+				text = "Reupload selection",
 				onClick = function()
 					local selected = Selection:Get()
 					if #selected == 0 then
-						ui:Notify("error", "Selecione algo no Explorer primeiro.")
+						ui:Notify("error", "Select something in the Explorer first.")
 						return
 					end
 					if prepare and not prepare() then
@@ -48,7 +48,7 @@ return function(ui: UiLibrary.Ui, plugin: Plugin)
 				end,
 			},
 		})
-		tab:Note("A seleção considera só os objetos selecionados, sem os que estão dentro deles.")
+		tab:Note("Only the selected objects count, not the ones inside them.")
 	end
 
 	local function always(...: string): () -> { string }
@@ -58,24 +58,24 @@ return function(ui: UiLibrary.Ui, plugin: Plugin)
 		end
 	end
 
-	local animation = ui:CreateTab(GROUP, "Animações", "Envia as animações do jogo para a conta ou grupo dono dele e troca os IDs.")
-	animation:Heading("Converter o rig")
+	local animation = ui:CreateTab(GROUP, "Animations", "Uploads the game's animations to the account or group that owns it and replaces the IDs.")
+	animation:Heading("Convert the rig")
 	local saved = plugin:GetSetting("AnimationConvert")
 	animation:Choice({
-		{ id = "", text = "Não converter" },
-		{ id = "r15_to_r6", text = "R15 para R6" },
-		{ id = "r6_to_r15", text = "R6 para R15" },
+		{ id = "", text = "Don't convert" },
+		{ id = "r15_to_r6", text = "R15 to R6" },
+		{ id = "r6_to_r15", text = "R6 to R15" },
 	}, if saved == "r15_to_r6" or saved == "r6_to_r15" then saved else "", function(mode)
 		plugin:SetSetting("AnimationConvert", mode)
 	end)
-	animation:Note("A conversão roda aqui no Studio. Deixe ele aberto até terminar.")
+	animation:Note("The conversion runs here in Studio. Keep it open until it finishes.")
 	addButtons(animation, "Animation", always("Animation"), { "Animation" })
 
-	local sound = ui:CreateTab(GROUP, "Sons", "Envia os sons que este jogo não tem permissão para tocar e troca os IDs.")
+	local sound = ui:CreateTab(GROUP, "Sounds", "Uploads the sounds this game has no permission to play and replaces the IDs.")
 	addButtons(sound, "Sound", always("Sound"), { "Sound" })
 
-	local mesh = ui:CreateTab(GROUP, "Meshes", "Envia as meshes do jogo para a conta ou grupo dono dele e troca os IDs.")
-	mesh:Heading("O que procurar")
+	local mesh = ui:CreateTab(GROUP, "Meshes", "Uploads the game's meshes to the account or group that owns it and replaces the IDs.")
+	mesh:Heading("What to look for")
 	for _, option in {
 		{ setting = "MeshParts", text = "MeshParts" },
 		{ setting = "SpecialMeshes", text = "SpecialMeshes" },
@@ -96,16 +96,16 @@ return function(ui: UiLibrary.Ui, plugin: Plugin)
 	end, { "MeshPart", "SpecialMesh", "CharacterMesh" }, function(): boolean
 		-- MeshParts are rebuilt with the new mesh, which needs the list of properties to copy.
 		if not ApiDump.isCached() then
-			ui:Notify("info", "Baixando a lista de propriedades do Roblox.")
+			ui:Notify("info", "Downloading the Roblox property list.")
 		end
 		if ApiDump.get() then
 			return true
 		end
-		ui:Notify("error", "Não deu para baixar a lista de propriedades do Roblox, necessária para trocar meshes. Tente de novo.")
+		ui:Notify("error", "Couldn't download the Roblox property list, which is needed to replace meshes. Try again.")
 		return false
 	end)
 
-	local passText = "Copia nome, descrição, preço e ícone para este jogo. Procura os IDs nos lugares marcados em Filtros."
-	addButtons(ui:CreateTab(GROUP, "Gamepasses", passText), "GamePass", always(), {})
-	addButtons(ui:CreateTab(GROUP, "Produtos", passText), "DevProduct", always(), {})
+	local passText = "Copies the name, description, price and icon to this game. Looks for IDs in the places turned on in Filters."
+	addButtons(ui:CreateTab(GROUP, "Game passes", passText), "GamePass", always(), {})
+	addButtons(ui:CreateTab(GROUP, "Products", passText), "DevProduct", always(), {})
 end

@@ -92,31 +92,31 @@ end
 
 return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.FilterOptions, assetType: "Animation" | "Sound" | "Mesh" | "GamePass" | "DevProduct", placeArray: { number }?)
     if busy then
-        ui:Notify("info", "Já tem um reupload rodando.")
+        ui:Notify("info", "A reupload is already running.")
         return 
     end
     busy = true
 
     if not scriptInjectionEnabled() then
-        ui:Notify("error", "O plugin precisa de permissão para editar scripts. Libere em Plugins > Gerenciar plugins.")
+        ui:Notify("error", "The plugin needs permission to edit scripts. Allow it in Plugins > Manage Plugins.")
         busy = false
         return
     end
 
     local isGroup, creatorId, placeId = getGameInfo()
     if placeId == 0 then
-        ui:Notify("error", "Publique o jogo primeiro e depois reabra o lugar.")
+        ui:Notify("error", "Publish the game first, then reopen the place.")
         busy = false
         return
     elseif creatorId == 0 then
-        ui:Notify("error", "Não deu para identificar o dono do jogo. Tente de novo ou reabra o lugar.")
+        ui:Notify("error", "Couldn't tell who owns the game. Try again or reopen the place.")
         busy = false
         return
     end
     
     local filteredIds = AssetIdFilter.filterInstances(filterOptions)
     if next(filteredIds) == nil then
-        ui:Notify("info", "Nenhum ID encontrado. Confira o que está marcado em Filtros.")
+        ui:Notify("info", "No IDs found. Check what is turned on in Filters.")
         busy = false
         return
     end
@@ -137,7 +137,7 @@ return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.F
 
     local connection, response = Connection.new(endpoint, pollSeconds)
     if not connection then
-        ui:Notify("error", `Sem resposta em {endpoint.base}. Abra o AntFr.exe e confira os Ajustes.`)
+        ui:Notify("error", `No answer at {endpoint.base}. Open AntFr.exe and check the Settings.`)
         busy = false
         return
     end
@@ -190,7 +190,7 @@ return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.F
 
         task.spawn(function()
             if applier:Pending() > 0 or succeeded then
-                ui:SetStatus("Trocando IDs no jogo")
+                ui:SetStatus("Replacing IDs in the game")
             end
             applier:Finish()
 
@@ -206,22 +206,22 @@ return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.F
 
         local body = HttpService:JSONEncode(request)
         if #body > Chunker.hardLimitBytes then
-            finish(`O lote {index} de {chunkCount} é grande demais para enviar ({#body} bytes).`)
+            finish(`Chunk {index} of {chunkCount} is too big to send ({#body} bytes).`)
             return false
         end
 
         local success, statusCode = connection:Send("/reupload", body)
         if not success then
-            local message: string = (StatusCodes :: any)[statusCode] or ("Não deu para enviar ao AntFr: " .. statusCode)
+            local message: string = (StatusCodes :: any)[statusCode] or ("Couldn't send to AntFr: " .. statusCode)
             if chunkCount > 1 then
-                message = `O lote {index} de {chunkCount} falhou. {message}`
+                message = `Chunk {index} of {chunkCount} failed. {message}`
             end
             finish(message)
             return false
         end
 
         currentChunk = index
-        ui:SetStatus(if chunkCount > 1 then `Enviando, lote {index} de {chunkCount}` else "Enviando")
+        ui:SetStatus(if chunkCount > 1 then `Uploading, chunk {index} of {chunkCount}` else "Uploading")
         if chunkCount > 1 then
             warn(`AntFr: sent chunk {index}/{chunkCount} ({#chunks[index]} ids)`)
         end
@@ -232,7 +232,7 @@ return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.F
         local success, result = pcall(HttpService.JSONDecode, HttpService, data)
         if not success then
             if data == "failed" then
-                finish("O reupload não começou. Veja o motivo na janela do AntFr.exe.")
+                finish("The reupload didn't start. The AntFr.exe window says why.")
                 return
             end
 
@@ -244,7 +244,7 @@ return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.F
                 return
             end
 
-            finish("Reupload concluído.", true)
+            finish("Reupload finished.", true)
             return
         end
 
@@ -254,7 +254,7 @@ return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.F
 
     connection.onDataRecieved = onDataRecieved
     connection.onDisconnect = function()
-        finish("A conexão com o AntFr caiu. Os IDs já recebidos foram trocados.")
+        finish("Lost the connection to AntFr. The IDs received so far were replaced.")
     end
 
     if convertMode then
@@ -263,9 +263,9 @@ return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.F
 
     if not sendChunk(1) then return end
 
-    ui:Notify("info", `{#idArray} IDs encontrados. Detalhes em {endpoint.base}/ui`)
+    ui:Notify("info", `{#idArray} IDs found. Details at {endpoint.base}/ui`)
 
-    -- The status bar mirrors the dashboard's count.
+    -- The header mirrors the dashboard's count.
     task.spawn(function()
         while not finishing do
             local fetched, body = pcall(HttpService.GetAsync, HttpService, `{endpoint.base}/status`, true, endpoint.headers)

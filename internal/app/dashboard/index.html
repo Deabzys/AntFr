@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,16 +9,16 @@
   color-scheme: light dark;
   --brand: #ca1130;
   --brand-ink: #ffffff;
-  --bg: #f6f2f3;
+  --bg: #f4f4f6;
   --surface: #ffffff;
-  --ink: #1d1417;
-  --muted: #6d5a5f;
-  --line: #dfd1d4;
+  --ink: #141418;
+  --muted: #5c5c66;
+  --line: #d2d2d9;
   --accent: #ca1130;
   --accent-ink: #ffffff;
   --accent-text: #b50e2a;
-  --rest: #c79aa3;
-  --track: #ecdfe2;
+  --rest: #8e8e99;
+  --track: #e1e1e7;
   --error: #9a3d00;
   --warn: #6b5700;
   --info: #2a5a86;
@@ -28,15 +28,15 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f0c0d;
-    --surface: #191415;
-    --ink: #f7f1f2;
-    --muted: #b5a0a5;
-    --line: #3b2c30;
+    --bg: #0b0b0d;
+    --surface: #16161b;
+    --ink: #f5f5f7;
+    --muted: #a1a1aa;
+    --line: #3a3a44;
     --accent: #dc1a40;
     --accent-text: #ff6b83;
-    --rest: #b89ba2;
-    --track: #2c2124;
+    --rest: #a1a1aa;
+    --track: #2a2a32;
     --error: #ff9e68;
     --warn: #e5cd6c;
     --info: #8bb9e2;
@@ -166,11 +166,11 @@ footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
 <header>
   <div class="wrap">
     <div class="brand"><svg id="logo" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="51.2" fill="#ffffff"/><path fill="#ca1130" transform="translate(25.6 25.6) scale(.8)" d="M0.1 148L5.4 134.8L9.6 126.2L15.3 115.9L22.7 105.2L28.1 98.6L36 90.7L43.5 84.9L51.9 80.1L54.9 72.3L57.3 67.3L60.7 61.6L64.7 55.8L68.8 50.9L73.6 45.9L78.9 41.4L83.4 38.2L83.8 38.2L83.9 38.5L83.6 50.1L84.1 58.7L85.3 68.6L87.4 79.7L89.5 87.9L93.1 99.4L96.8 109.3L102.9 122.9L102.7 123.1L101.9 122.1L99 118L92.7 107.7L86.2 94.5L82.1 84.4L80.5 85.3L74.3 90.3L64.9 99.2L57.7 107.3L51.5 115.9L54.7 122.1L57.1 127.8L58.7 132.8L60.4 139.8L61.3 146L61.5 154.2L60.9 161.2L59.7 167.4L69.4 172.6L79.3 178.4L89.6 185L99 191.5L113.8 203.1L120.8 209.3L127.8 216.1L128.2 216L135.6 208.8L142.2 203.1L155.8 192.4L166.5 184.9L176.8 178.4L196.3 167.4L194.8 158.3L194.6 154.2L194.8 146L195.6 139.8L197.2 133.2L199 127.8L201.4 122.1L204.5 115.9L198.3 107.3L190 97.9L182.2 90.7L177.2 86.6L173.9 84.4L169.1 96.1L164.2 106L156.7 118.4L153.3 123L152.9 123.5L152.8 123.3L158.5 111L162.5 100.7L165.8 90.4L168.4 80.9L170.7 68.6L172 57.9L172.5 48.8L172.3 38.3L173.1 38.5L176 40.5L180.7 44.3L186.8 50.5L191.3 55.8L194.5 60.3L198.7 67.3L202 74.3L204.2 80.1L212.6 84.9L220 90.7L227.9 98.6L233.3 105.2L237.8 111.4L244 121.7L249.8 133.2L255.8 148.2L256 146.4L254.7 134.8L253.2 127L251 118.4L248.1 109.3L244 99L238.7 88.3L234.5 80.9L227.5 70.6L221.4 62.8L216 56.6L204.4 45.3L193.3 36.4L177.2 25L169.8 19.3L160.3 11.5L153.8 5.3L153.5 5.6L153.7 6.4L155.9 13L157.6 20L159.2 29.9L159.8 38.9L159.7 49.2L158.4 62L156.7 71L154.3 80.5L151 90.4L145.2 103.6L141.5 110.1L139.7 112.6L143.6 101.5L146.9 90L149.4 79.7L151.3 69L150.5 68.1L129.1 53.2L127.8 52.7L127 53.2L105.6 68L104.7 69L106.7 80.1L109.9 93.3L116.3 112.8L113.7 108.9L110.8 103.6L107.2 95.7L104.2 88.3L100.1 74.7L98.5 67.3L97.3 59.5L96.4 51.3L96.2 45.9L96.5 34L97.2 27L98.5 19.6L100.6 11.4L102.5 6L102.3 5.2L95.7 11.4L88.3 17.7L79.3 24.7L59.5 38.8L51.7 45.3L39.7 57L28.5 70.6L22.8 78.9L16.6 89.6L12.9 97L7.9 109.3L5.5 116.7L2.6 128.3L0.5 141ZM113.1 185.5L108.6 179.7L105.6 176.4L98.2 174.9L93.7 173.2L90.4 171.6L85.4 168.3L80.5 163.1L77.1 157.5L75.5 153.8L74.2 149.2L73.1 141.4L73.2 134L66.1 125.3L73.1 127.3L83.4 132.2L91.5 138.1L95.4 141.8L99 146L104.1 153.4L107.4 159.9L109 164.1L110.6 169L112.3 176.4L113.2 181.8ZM143.1 185.4L142.7 185.1L143.3 178.5L144.6 172.3L147.1 163.6L149.6 157.9L152 153.4L157.4 145.5L163.6 138.9L167.8 135.5L171.9 132.7L180.9 128.1L187.9 125.7L190 125.3L182.8 134L182.7 143.5L181.5 150.5L179 157.5L175.8 162.8L171 167.9L167.8 170.3L164.9 172L157.9 174.8L154.6 175.7L150.5 176.3L147.1 180.1ZM115.5 250.8L115.7 250.5L115.6 250.1L110.4 241.4L107.1 234.4L104.7 227.9L103.4 222.1L103.3 217.6L103.8 213.4L105.5 209.3L108.2 205.6L101.5 200.1L92.4 193.6L85.8 189.3L85.6 189.6L85.2 195.8L84.4 199L82.3 203.6L79.6 207.3L80.3 209.7L82.9 215.5L85.7 220.9L89.1 226.2L93.1 231.6L97 235.9L105.2 243.6L110.1 247.4ZM140.6 250.7L144.7 248.2L150.9 243.6L156.1 239L160.9 234L167.5 225.4L170.3 220.9L173.6 214.7L176.5 207.3L173.8 203.6L171.7 199L170.9 195.8L170.5 189.6L170.2 189.3L158.3 197.3L151.3 202.6L147.9 205.6L150.5 209.3L151.8 212.2L152.7 216.3L152.6 222.1L151 228.7L148.5 235.3L144.4 243.5L140.5 250.1L140.3 250.5Z"/></svg>AntFr</div>
-    <nav aria-label="Seções">
-      <button id="tabProgress" type="button" aria-current="page">Progresso</button>
-      <button id="tabSettings" type="button">Ajustes</button>
+    <nav aria-label="Sections">
+      <button id="tabProgress" type="button" aria-current="page">Progress</button>
+      <button id="tabSettings" type="button">Settings</button>
     </nav>
-    <div id="state" class="state" role="status">Conectando</div>
+    <div id="state" class="state" role="status">Connecting</div>
   </div>
 </header>
 
@@ -179,11 +179,11 @@ footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
 
   <section id="viewProgress">
     <div id="idle" hidden>
-      <h1>Nenhum reupload rodando</h1>
+      <h1>No reupload running</h1>
       <ol class="steps">
-        <li>Abra o jogo no Roblox Studio. Ele precisa estar publicado.</li>
-        <li>Abra o plugin AntFr e escolha o tipo de asset.</li>
-        <li>Clique em <b>Reupar tudo</b>. O andamento aparece aqui sozinho.</li>
+        <li>Open the game in Roblox Studio. It must be published.</li>
+        <li>Open the AntFr plugin and pick the asset type.</li>
+        <li>Press <b>Reupload all</b>. The progress shows up here on its own.</li>
       </ol>
     </div>
 
@@ -193,79 +193,79 @@ footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
         <div class="what"><h1 id="title"></h1><p id="sub"></p></div>
         <div class="time"><b id="time"></b><span id="timeLabel"></span></div>
       </div>
-      <div id="chunks" class="chunks" role="progressbar" aria-label="Progresso do reupload" aria-valuemin="0" aria-valuemax="100"></div>
+      <div id="chunks" class="chunks" role="progressbar" aria-label="Reupload progress" aria-valuemin="0" aria-valuemax="100"></div>
       <ul class="key">
-        <li class="k-sent"><b id="kSent">0</b> enviados</li>
-        <li class="k-rest"><b id="kRest">0</b> resolvidos sem envio</li>
-        <li><b id="kLeft">0</b> faltando</li>
+        <li class="k-sent"><b id="kSent">0</b> uploaded</li>
+        <li class="k-rest"><b id="kRest">0</b> done without uploading</li>
+        <li><b id="kLeft">0</b> left</li>
       </ul>
       <dl class="facts">
-        <div><dt>Reaproveitados do salvo</dt><dd id="fSaved">0</dd></div>
-        <div><dt>Pulados ou com erro</dt><dd id="fSkip">0</dd></div>
-        <div><dt>Velocidade de envio</dt><dd id="fRate"></dd></div>
-        <div><dt>Limites do Roblox</dt><dd id="fLimits">0</dd></div>
+        <div><dt>Reused from saved</dt><dd id="fSaved">0</dd></div>
+        <div><dt>Skipped or failed</dt><dd id="fSkip">0</dd></div>
+        <div><dt>Upload speed</dt><dd id="fRate"></dd></div>
+        <div><dt>Roblox rate limits</dt><dd id="fLimits">0</dd></div>
       </dl>
     </div>
 
     <div class="logbar">
-      <h2>Registro</h2>
-      <div class="filter" role="group" aria-label="Filtrar registro">
-        <button type="button" data-filter="all" aria-pressed="true">Tudo</button>
-        <button type="button" data-filter="error" aria-pressed="false">Erros <span id="nError">0</span></button>
-        <button type="button" data-filter="warn" aria-pressed="false">Avisos <span id="nWarn">0</span></button>
+      <h2>Log</h2>
+      <div class="filter" role="group" aria-label="Filter the log">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="error" aria-pressed="false">Errors <span id="nError">0</span></button>
+        <button type="button" data-filter="warn" aria-pressed="false">Warnings <span id="nWarn">0</span></button>
       </div>
-      <input id="search" class="field" type="search" placeholder="Buscar nome ou ID" aria-label="Buscar no registro">
-      <button id="copy" class="btn" type="button">Copiar</button>
+      <input id="search" class="field" type="search" placeholder="Search a name or ID" aria-label="Search the log">
+      <button id="copy" class="btn" type="button">Copy</button>
     </div>
     <div class="logbox">
-      <div id="log" tabindex="0" aria-label="Registro"></div>
-      <button id="toEnd" class="btn" type="button" hidden>Ir para o fim</button>
+      <div id="log" tabindex="0" aria-label="Log"></div>
+      <button id="toEnd" class="btn" type="button" hidden>Go to the end</button>
     </div>
   </section>
 
   <section id="viewSettings" hidden>
     <form id="form" novalidate>
       <fieldset>
-        <legend>Velocidade</legend>
+        <legend>Speed</legend>
         <div class="presets">
-          <label class="preset"><input type="radio" name="preset" value="gentle"><b>Leve</b><span>Mais lento, quase sem limites do Roblox</span></label>
-          <label class="preset"><input type="radio" name="preset" value="balanced"><b>Equilibrado</b><span>Padrão. Acelera sozinho</span></label>
-          <label class="preset"><input type="radio" name="preset" value="turbo"><b>Turbo</b><span>O máximo que o Roblox deixar</span></label>
-          <label class="preset"><input type="radio" name="preset" value="custom"><b>Manual</b><span>Você define os números</span></label>
+          <label class="preset"><input type="radio" name="preset" value="gentle"><b>Gentle</b><span>Slower, rarely hits Roblox limits</span></label>
+          <label class="preset"><input type="radio" name="preset" value="balanced"><b>Balanced</b><span>Default. Speeds up on its own</span></label>
+          <label class="preset"><input type="radio" name="preset" value="turbo"><b>Turbo</b><span>As fast as Roblox allows</span></label>
+          <label class="preset"><input type="radio" name="preset" value="custom"><b>Custom</b><span>You set the numbers</span></label>
         </div>
         <div id="numbers" hidden>
-          <label class="row">Consultas de asset por minuto, início <input class="field" type="number" id="infoRateStart" min="10" max="20000"></label>
-          <label class="row">Consultas de asset por minuto, máximo <input class="field" type="number" id="infoRateMax" min="10" max="20000"></label>
-          <label class="row">Animações enviadas por minuto, início <input class="field" type="number" id="animationRateStart" min="10" max="20000"></label>
-          <label class="row">Animações enviadas por minuto, máximo <input class="field" type="number" id="animationRateMax" min="10" max="20000"></label>
-          <label class="row">Envios ao mesmo tempo <input class="field" type="number" id="animationConcurrency" min="1" max="500"></label>
-          <label class="row">Grupos de 50 IDs ao mesmo tempo <input class="field" type="number" id="animationParallelBatch" min="1" max="64"></label>
+          <label class="row">Asset lookups per minute, start <input class="field" type="number" id="infoRateStart" min="10" max="20000"></label>
+          <label class="row">Asset lookups per minute, maximum <input class="field" type="number" id="infoRateMax" min="10" max="20000"></label>
+          <label class="row">Animation uploads per minute, start <input class="field" type="number" id="animationRateStart" min="10" max="20000"></label>
+          <label class="row">Animation uploads per minute, maximum <input class="field" type="number" id="animationRateMax" min="10" max="20000"></label>
+          <label class="row">Uploads at the same time <input class="field" type="number" id="animationConcurrency" min="1" max="500"></label>
+          <label class="row">Groups of 50 IDs at the same time <input class="field" type="number" id="animationParallelBatch" min="1" max="64"></label>
         </div>
       </fieldset>
 
       <fieldset>
-        <legend>Comportamento</legend>
-        <label class="row"><span>Trocar IDs no Studio<small>Com que frequência o plugin busca os IDs novos durante o envio.</small></span>
+        <legend>Behavior</legend>
+        <label class="row"><span>Replace IDs in Studio<small>How often the plugin asks for new IDs during the upload.</small></span>
           <select id="pollMs" class="field">
-            <option value="1000">A cada 1 s</option>
-            <option value="500">A cada 0,5 s</option>
-            <option value="250">A cada 0,25 s</option>
+            <option value="1000">Every 1 s</option>
+            <option value="500">Every 0.5 s</option>
+            <option value="250">Every 0.25 s</option>
           </select>
         </label>
-        <label class="row"><span>Lembrar IDs já enviados<small>Na próxima vez eles são reaproveitados em vez de reenviados. Não vale para sons.</small></span><input type="checkbox" id="resumeProgress"></label>
-        <label class="row"><span>Abrir esta página ao começar um reupload</span><input type="checkbox" id="openDashboard"></label>
-        <div class="row"><span><b id="savedCount">0</b> IDs salvos</span><button class="btn" type="button" id="clearSaved">Apagar IDs salvos</button></div>
+        <label class="row"><span>Remember uploaded IDs<small>Next time they are reused instead of uploaded again. This doesn't cover sounds.</small></span><input type="checkbox" id="resumeProgress"></label>
+        <label class="row"><span>Open this page when a reupload starts</span><input type="checkbox" id="openDashboard"></label>
+        <div class="row"><span><b id="savedCount">0</b> saved IDs</span><button class="btn" type="button" id="clearSaved">Delete saved IDs</button></div>
       </fieldset>
 
       <div class="save">
-        <button class="btn primary" type="submit" id="save" disabled>Salvar ajustes</button>
+        <button class="btn primary" type="submit" id="save" disabled>Save settings</button>
         <span id="msg" role="status"></span>
       </div>
     </form>
   </section>
 </main>
 
-<footer class="wrap"><span id="version">AntFr</span>, código aberto (GPL-3.0), derivado do CassFr de lindathefossil e do BacFr de kartFr.</footer>
+<footer class="wrap"><span id="version">AntFr</span>, open source (GPL-3.0), based on CassFr by lindathefossil and BacFr by kartFr.</footer>
 
 <script>
 (function () {
@@ -278,15 +278,15 @@ footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
   icon.href = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString($("logo")));
   document.head.appendChild(icon);
 
-  var KINDS = { Animation: "animações", Sound: "sons", Mesh: "meshes", GamePass: "gamepasses", DevProduct: "produtos" };
-  var STATES = { idle: "Pronto", running: "Enviando", waiting: "Entre lotes", finished: "Concluído", error: "Parou", offline: "Sem conexão" };
+  var KINDS = { Animation: "animations", Sound: "sounds", Mesh: "meshes", GamePass: "game passes", DevProduct: "products" };
+  var STATES = { idle: "Ready", running: "Uploading", waiting: "Between chunks", finished: "Finished", error: "Stopped", offline: "Offline" };
   var NUMBERS = ["infoRateStart", "infoRateMax", "animationRateStart", "animationRateMax", "animationConcurrency", "animationParallelBatch"];
 
   var data = null, fetchedAt = 0, misses = 0, wasOffline = false;
   var filter = "all", logKey = "";
   var presets = {}, settingsLoaded = false;
 
-  function num(n) { return Number(n || 0).toLocaleString("pt-BR"); }
+  function num(n) { return Number(n || 0).toLocaleString("en-US"); }
   function two(n) { return (n < 10 ? "0" : "") + n; }
   function plural(n, one, many) { return num(n) + " " + (n === 1 ? one : many); }
   function text(id, value) { if ($(id).textContent !== String(value)) $(id).textContent = value; }
@@ -325,25 +325,25 @@ footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
     var kind = KINDS[d.assetType] || d.assetType || "assets";
 
     showState(d.state);
-    showNotice(d.state === "error" ? "O reupload parou." : "", d.state === "error" ? d.message || "Veja a janela do AntFr." : "");
+    showNotice(d.state === "error" ? "The reupload stopped." : "", d.state === "error" ? d.message || "Look at the AntFr window." : "");
     text("version", d.version || "AntFr");
-    document.title = isLive(d) ? pct + "% de " + kind + " | AntFr" : "AntFr";
+    document.title = isLive(d) ? pct + "% of " + kind + " | AntFr" : "AntFr";
 
     var idle = !d.startedAt;
     $("idle").hidden = !idle;
     $("job").hidden = idle;
     if (!idle) {
       text("pct", pct);
-      text("title", finished ? "Reupload de " + kind + " concluído" : d.state === "error" ? "Reupload de " + kind + " interrompido" : "Reupando " + kind);
-      var lot = d.chunkCount > 1 ? ", lote " + d.chunkIndex + " de " + d.chunkCount : "";
-      text("sub", num(done) + " de " + plural(total, "ID", "IDs") + lot);
+      text("title", finished ? "Finished reuploading " + kind : d.state === "error" ? "Stopped reuploading " + kind : "Reuploading " + kind);
+      var chunk = d.chunkCount > 1 ? ", chunk " + d.chunkIndex + " of " + d.chunkCount : "";
+      text("sub", num(done) + " of " + plural(total, "ID", "IDs") + chunk);
       text("kSent", num(sent));
       text("kRest", num(Math.max(0, done - sent)));
       text("kLeft", num(finished ? 0 : Math.max(0, total - done)));
       text("fSaved", num(saved));
       text("fSkip", num(Math.max(0, done - sent - saved)));
-      text("fRate", d.uploadRate ? num(d.uploadRate) + "/min" : "Sem dados");
-      text("fLimits", plural(d.rateLimits || 0, "vez", "vezes"));
+      text("fRate", d.uploadRate ? num(d.uploadRate) + "/min" : "No data");
+      text("fLimits", plural(d.rateLimits || 0, "time", "times"));
       renderChunks(d.chunks || [], pct);
       tick();
     }
@@ -368,7 +368,7 @@ footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
       el.style.flexGrow = ids;
       el.children[0].style.width = sent * 100 + "%";
       el.children[1].style.width = rest * 100 + "%";
-      el.title = "Lote " + c.index + ": " + num(c.processed) + " de " + plural(c.ids, "ID", "IDs");
+      el.title = "Chunk " + c.index + ": " + num(c.processed) + " of " + plural(c.ids, "ID", "IDs");
     });
   }
 
@@ -380,10 +380,10 @@ footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
     var total = d.totalIds || 0, done = d.doneIds || 0;
     if (live && done > 0 && total > done && elapsed > 3000) {
       text("time", duration((total - done) / done * elapsed));
-      text("timeLabel", "restantes, " + duration(elapsed) + " até agora");
+      text("timeLabel", "left, " + duration(elapsed) + " so far");
     } else {
       text("time", duration(elapsed));
-      text("timeLabel", d.state === "finished" ? "no total" : "até agora");
+      text("timeLabel", d.state === "finished" ? "in total" : "so far");
     }
   }
 
@@ -423,7 +423,7 @@ footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
     if (!logs.length) {
       var empty = document.createElement("div");
       empty.className = "empty";
-      empty.textContent = !all.length ? "O que acontecer no reupload aparece aqui." : $("search").value.trim() ? "Nada encontrado para essa busca." : filter === "error" ? "Nenhum erro." : "Nenhum aviso.";
+      empty.textContent = !all.length ? "What happens in the reupload shows up here." : $("search").value.trim() ? "Nothing matches this search." : filter === "error" ? "No errors." : "No warnings.";
       lines.appendChild(empty);
     }
     box.replaceChildren(lines);
@@ -444,7 +444,7 @@ footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
         if (++misses < 3) return;
         wasOffline = true;
         showState("offline");
-        showNotice("O AntFr não está respondendo.", "Confira se o AntFr.exe continua aberto. Esta página reconecta sozinha.");
+        showNotice("AntFr isn't responding.", "Check that AntFr.exe is still open. This page reconnects on its own.");
       })
       .then(function () { setTimeout(poll, wasOffline ? 2000 : 600); });
   }
@@ -469,7 +469,7 @@ footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
     document.querySelectorAll("input[name=preset]").forEach(function (r) { r.checked = r.value === s.preset; });
     NUMBERS.forEach(function (k) { $(k).value = s[k]; });
     var poll = $("pollMs");
-    if (!poll.querySelector('option[value="' + Number(s.pollMs) + '"]')) poll.add(new Option("A cada " + num(s.pollMs) + " ms", s.pollMs));
+    if (!poll.querySelector('option[value="' + Number(s.pollMs) + '"]')) poll.add(new Option("Every " + num(s.pollMs) + " ms", s.pollMs));
     poll.value = String(s.pollMs);
     $("resumeProgress").checked = s.resumeProgress;
     $("openDashboard").checked = s.openDashboard;
@@ -492,7 +492,7 @@ footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
     fetch("/settings", { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (res) { settingsLoaded = true; fillSettings(res); say(""); })
-      .catch(function () { say("Não deu para carregar os ajustes. O AntFr.exe está aberto?", true); });
+      .catch(function () { say("Couldn't load the settings. Is AntFr.exe open?", true); });
   }
 
   function post(url, body) {
@@ -501,7 +501,7 @@ footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
       headers: { "Content-Type": "application/json", "X-AntFr": "1" },
       body: JSON.stringify(body || {})
     }).then(function (r) {
-      return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "erro " + r.status); return j; });
+      return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "error " + r.status); return j; });
     });
   }
 
@@ -510,11 +510,11 @@ footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
       var input = $(NUMBERS[i]);
       if (!input.checkValidity() || input.value === "") {
         input.focus();
-        return input.parentElement.firstChild.textContent.trim() + ": use de " + num(input.min) + " a " + num(input.max) + ".";
+        return input.parentElement.firstChild.textContent.trim() + ": use " + num(input.min) + " to " + num(input.max) + ".";
       }
     }
-    if (+$("infoRateStart").value > +$("infoRateMax").value) return "Nas consultas, o início não pode passar do máximo.";
-    if (+$("animationRateStart").value > +$("animationRateMax").value) return "Nas animações, o início não pode passar do máximo.";
+    if (+$("infoRateStart").value > +$("infoRateMax").value) return "For lookups, the start can't be above the maximum.";
+    if (+$("animationRateStart").value > +$("animationRateMax").value) return "For animations, the start can't be above the maximum.";
     return "";
   }
 
@@ -525,7 +525,7 @@ footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
       $("numbers").hidden = e.target.value !== "custom";
     }
     $("save").disabled = false;
-    say("Alterações não salvas");
+    say("Unsaved changes");
   });
 
   $("form").addEventListener("submit", function (e) {
@@ -541,15 +541,15 @@ footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
     NUMBERS.forEach(function (k) { body[k] = Number($(k).value); });
     $("save").disabled = true;
     post("/settings", body)
-      .then(function (res) { fillSettings(res); say("Ajustes salvos. Valem a partir do próximo reupload."); })
-      .catch(function (err) { $("save").disabled = false; say("Não salvou: " + err.message, true); });
+      .then(function (res) { fillSettings(res); say("Settings saved. They apply from the next reupload."); })
+      .catch(function (err) { $("save").disabled = false; say("Not saved: " + err.message, true); });
   });
 
   $("clearSaved").addEventListener("click", function () {
-    if (!confirm("Apagar os IDs salvos? No próximo reupload, tudo será enviado de novo.")) return;
+    if (!confirm("Delete the saved IDs? The next reupload will upload everything again.")) return;
     post("/settings/clear-progress")
-      .then(function (r) { showSaved(0); say(plural(r.removed, "ID salvo apagado.", "IDs salvos apagados.")); })
-      .catch(function (err) { say("Não apagou: " + err.message, true); });
+      .then(function (r) { showSaved(0); say(plural(r.removed, "saved ID deleted.", "saved IDs deleted.")); })
+      .catch(function (err) { say("Not deleted: " + err.message, true); });
   });
 
   document.querySelectorAll("[data-filter]").forEach(function (b) {
@@ -565,9 +565,9 @@ footer.wrap { color: var(--muted); font-size: 13.5px; padding-bottom: 28px; }
   $("copy").addEventListener("click", function () {
     var content = visibleLogs().map(function (l) { return clock(l.t) + "  " + l.msg; }).join("\n");
     navigator.clipboard.writeText(content).then(
-      function () { text("copy", "Copiado"); },
-      function () { text("copy", "Não copiou"); }
-    ).then(function () { setTimeout(function () { text("copy", "Copiar"); }, 1500); });
+      function () { text("copy", "Copied"); },
+      function () { text("copy", "Not copied"); }
+    ).then(function () { setTimeout(function () { text("copy", "Copy"); }, 1500); });
   });
   $("tabProgress").addEventListener("click", function () { showTab(false); });
   $("tabSettings").addEventListener("click", function () { showTab(true); });

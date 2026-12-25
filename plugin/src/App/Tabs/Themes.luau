@@ -6,7 +6,7 @@ local StudioService = game:GetService("StudioService")
 
 local PRESETS = {
 	{
-		Name = "Meia-noite",
+		Name = "Midnight",
 		BackgroundColor = { 16, 18, 27 },
 		ForegroundColor = { 27, 30, 43 },
 		BorderColor = { 54, 61, 84 },
@@ -18,7 +18,7 @@ local PRESETS = {
 		ErrorColor = { 240, 112, 104 },
 	},
 	{
-		Name = "Esmeralda",
+		Name = "Emerald",
 		BackgroundColor = { 14, 24, 22 },
 		ForegroundColor = { 22, 36, 33 },
 		BorderColor = { 56, 92, 84 },
@@ -30,7 +30,7 @@ local PRESETS = {
 		ErrorColor = { 240, 126, 108 },
 	},
 	{
-		Name = "Pôr do sol",
+		Name = "Sunset",
 		BackgroundColor = { 36, 25, 24 },
 		ForegroundColor = { 53, 36, 35 },
 		BorderColor = { 98, 74, 66 },
@@ -42,7 +42,7 @@ local PRESETS = {
 		ErrorColor = { 255, 122, 122 },
 	},
 	{
-		Name = "Gelo",
+		Name = "Ice",
 		BackgroundColor = { 222, 236, 246 },
 		ForegroundColor = { 238, 246, 252 },
 		BorderColor = { 170, 198, 222 },
@@ -56,10 +56,10 @@ local PRESETS = {
 }
 
 local SWATCH_KEYS = { "BackgroundColor", "ForegroundColor", "ToggleBackgroundColor", "TextColor" }
-local ANTHILL_THEMES = { "Anthill", "Anthill escuro" }
+local ANTHILL_THEMES = { "Anthill", "Anthill Light" }
 
 return function(ui: UiLibrary.Ui, _plugin: Plugin)
-	local tab = ui:CreateTab("AntFr", "Temas", "\"Igual ao Studio\" acompanha o tema claro ou escuro dele.")
+	local tab = ui:CreateTab("AntFr", "Themes", "\"Match Studio\" follows its light or dark theme.")
 
 	local marks: { [string]: (selected: boolean) -> () } = {}
 	local function apply(id: string)
@@ -71,9 +71,8 @@ return function(ui: UiLibrary.Ui, _plugin: Plugin)
 
 	local function swatchColors(theme: any): { Color3 }
 		local colors = {}
-		for index, key in SWATCH_KEYS do
-			local color = if index == 1 and theme.MenuColor then theme.MenuColor else theme[key]
-			table.insert(colors, Color3.fromRGB(table.unpack(color)))
+		for _, key in SWATCH_KEYS do
+			table.insert(colors, Color3.fromRGB(table.unpack(theme[key])))
 		end
 		return colors
 	end
@@ -83,7 +82,7 @@ return function(ui: UiLibrary.Ui, _plugin: Plugin)
 			apply(id)
 		end)
 	end
-	marks.Studio = tab:Swatch("Igual ao Studio", {}, function()
+	marks.Studio = tab:Swatch("Match Studio", {}, function()
 		apply("Studio")
 	end)
 	for _, preset in PRESETS :: { any } do
@@ -97,7 +96,7 @@ return function(ui: UiLibrary.Ui, _plugin: Plugin)
 
 	tab:Buttons({
 		{
-			text = "Importar tema (JSON)",
+			text = "Import a theme (JSON)",
 			onClick = function()
 				local file = StudioService:PromptImportFile({ "json" } :: any) :: File?
 				if not file then
@@ -105,17 +104,17 @@ return function(ui: UiLibrary.Ui, _plugin: Plugin)
 				end
 				local parsed, raw = pcall(HttpService.JSONDecode, HttpService, file:GetBinaryContents())
 				if not parsed then
-					ui:Notify("error", "Este arquivo não é um JSON válido.")
+					ui:Notify("error", "This file isn't valid JSON.")
 					return
 				end
 				local added, result = pcall(ui.theme.add, raw)
 				if not added then
 					local reason = string.gsub(tostring(result), "^.-:%d+: ", "")
-					ui:Notify("error", `Este tema não pode ser usado: {reason}.`)
+					ui:Notify("error", `This theme can't be used: {reason}.`)
 					return
 				end
 				apply(result :: string)
-				ui:Notify("success", `Tema {result} aplicado.`)
+				ui:Notify("success", `Theme {result} applied.`)
 			end,
 		},
 	}, true)

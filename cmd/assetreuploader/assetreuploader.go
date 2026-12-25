@@ -13,7 +13,7 @@ import (
 	"github.com/kartFr/Asset-Reuploader/internal/roblox"
 )
 
-var Version = "1.5.0"
+var Version = "1.5.1"
 
 var (
 	cookieFile = config.Get("cookie_file")

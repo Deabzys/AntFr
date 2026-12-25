@@ -31,7 +31,7 @@ local widget = plugin:CreateDockWidgetPluginGui(
 widget.Title = "AntFr"
 widget.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
-local openButton = toolbar:CreateButton("AntFr", "Abrir ou fechar o AntFr", Logo.ASSET, "AntFr")
+local openButton = toolbar:CreateButton("AntFr", "Open or close AntFr", Logo.ASSET, "AntFr")
 openButton.ClickableWhenViewportHidden = true
 openButton.Click:Connect(function()
 	widget.Enabled = not widget.Enabled

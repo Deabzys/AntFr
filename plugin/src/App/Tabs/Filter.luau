@@ -7,41 +7,41 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local PLACE_ASSET_TYPE = 9
 
 return function(ui: UiLibrary.Ui, plugin: Plugin)
-	local tab = ui:CreateTab("Ferramentas", "Filtros", "Define onde procurar IDs, além dos próprios objetos de animação, som e mesh.")
+	local tab = ui:CreateTab("Tools", "Filters", "Sets where to look for IDs, besides the animation, sound and mesh objects themselves.")
 
-	tab:Heading("Procurar IDs em")
+	tab:Heading("Look for IDs in")
 	for _, option in {
 		{ setting = "Scripts", text = "Scripts" },
 		{ setting = "StrVals", text = "StringValues" },
-		{ setting = "NumVals", text = "IntValues e NumberValues" },
+		{ setting = "NumVals", text = "IntValues and NumberValues" },
 	} do
 		tab:Toggle(option.text, plugin:GetSetting(option.setting) == true, function(state)
 			plugin:SetSetting(option.setting, state)
 		end)
 	end
 
-	tab:Heading("Lugares de origem")
-	tab:Note("Alguns assets só baixam a partir do jogo original. Jogos públicos do criador são achados sozinhos. Se um asset falhar, adicione aqui o ID do lugar dele.")
+	tab:Heading("Source places")
+	tab:Note("Some assets only download from their original game. The creator's public games are found automatically. If an asset fails, add the ID of its place here.")
 
 	local list: any
-	tab:Adder("ID do lugar", "Adicionar", function(text)
+	tab:Adder("Place ID", "Add", function(text)
 		local id = tonumber((string.gsub(text, "%D", "")))
 		if not id then
-			ui:Notify("error", "Digite o ID do lugar, só com números.")
+			ui:Notify("error", "Type the place ID, numbers only.")
 			return false
 		end
 		if PlaceList.has(id) then
-			ui:Notify("info", "Esse lugar já está na lista.")
+			ui:Notify("info", "This place is already on the list.")
 			return true
 		end
 
 		local found, info = pcall(MarketplaceService.GetProductInfo, MarketplaceService, id)
 		if not found then
-			ui:Notify("error", "Não deu para consultar esse ID no Roblox. Confira o número e tente de novo.")
+			ui:Notify("error", "Couldn't look up this ID on Roblox. Check the number and try again.")
 			return false
 		end
 		if (info :: any).AssetTypeId ~= PLACE_ASSET_TYPE then
-			ui:Notify("error", "Esse ID não é de um lugar.")
+			ui:Notify("error", "This ID isn't a place.")
 			return false
 		end
 
@@ -51,5 +51,5 @@ return function(ui: UiLibrary.Ui, plugin: Plugin)
 		end)
 		return true
 	end)
-	list = tab:List("Nenhum lugar adicionado.")
+	list = tab:List("No places added.")
 end

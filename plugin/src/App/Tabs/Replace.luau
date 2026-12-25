@@ -10,22 +10,22 @@ local StudioService = game:GetService("StudioService")
 -- Returns why the file can't be used, or nil when it is fine.
 local function findProblem(pairsToReplace: any): string?
 	if type(pairsToReplace) ~= "table" or #pairsToReplace == 0 then
-		return "O arquivo não tem nenhum par de IDs."
+		return "The file has no ID pairs."
 	end
 	for index, pair in pairsToReplace do
 		if type(pair) ~= "table" or type(pair.oldId) ~= "number" or type(pair.newId) ~= "number" then
-			return `O item {index} do arquivo precisa ter oldId e newId numéricos.`
+			return `Item {index} in the file needs a numeric oldId and newId.`
 		end
 	end
 	return nil
 end
 
 return function(ui: UiLibrary.Ui, plugin: Plugin)
-	local tab = ui:CreateTab("Ferramentas", "Trocar IDs", "Aplica neste jogo os IDs de um arquivo Output_….json, sem enviar nada.")
+	local tab = ui:CreateTab("Tools", "Replace IDs", "Applies the IDs of an Output_….json file to this game, without uploading anything.")
 
 	tab:Buttons({
 		{
-			text = "Escolher arquivo JSON",
+			text = "Choose a JSON file",
 			onClick = function()
 				local file = StudioService:PromptImportFile({ "json" } :: any) :: File?
 				if not file then
@@ -34,7 +34,7 @@ return function(ui: UiLibrary.Ui, plugin: Plugin)
 
 				local parsed, pairsToReplace = pcall(HttpService.JSONDecode, HttpService, file:GetBinaryContents())
 				if not parsed then
-					ui:Notify("error", "Este arquivo não é um JSON válido.")
+					ui:Notify("error", "This file isn't valid JSON.")
 					return
 				end
 				local problem = findProblem(pairsToReplace)
@@ -43,7 +43,7 @@ return function(ui: UiLibrary.Ui, plugin: Plugin)
 					return
 				end
 
-				ui:SetStatus("Trocando IDs")
+				ui:SetStatus("Replacing IDs")
 				local filter = getFilterOptions(plugin, game:GetDescendants())
 				local classes = { "Animation", "Sound" }
 				local canReplaceMeshes = ApiDump.get() ~= nil
@@ -55,12 +55,12 @@ return function(ui: UiLibrary.Ui, plugin: Plugin)
 				AssetIdFilter.replaceIds(AssetIdFilter.filterInstances(filter), pairsToReplace :: any)
 				ui:SetStatus(nil)
 				if canReplaceMeshes then
-					ui:Notify("success", "IDs trocados.")
+					ui:Notify("success", "IDs replaced.")
 				else
-					ui:Notify("error", "IDs trocados, menos os de meshes: não deu para baixar a lista de propriedades do Roblox.")
+					ui:Notify("error", "IDs replaced, except for meshes: couldn't download the Roblox property list.")
 				end
 			end,
 		},
 	})
-	tab:Note("Para gerar esse arquivo, ligue Salvar JSON em Ajustes antes de um reupload.")
+	tab:Note("To get this file, turn on Save a JSON in Settings before a reupload.")
 end
