@@ -1,3 +1,11 @@
+# [1.5.2] - AntFr (2026-12-26)
+
+Fixes the plugin, which could not connect to the program in 1.5.0 and 1.5.1. The plugin and the program must both be 1.5.2.
+
+- Without a token, the plugin sent an empty list of headers, and Studio refused every request with "headers value must be a dictionary!". The plugin only said "No answer".
+- When a request fails, the plugin now says why.
+- Studio refuses addresses like `127.0.0.1` and `192.168.1.20`. The plugin turns `127.0.0.1` into `localhost`, and the phone guide now uses the computer's name.
+
 # [1.5.1] - AntFr (2026-12-25)
 
 The plugin and the dashboard are now in English. The plugin and the program must both be 1.5.1.

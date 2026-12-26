@@ -6,6 +6,7 @@ local HttpService = game:GetService("HttpService")
 local AnimationConverter = require("./AnimationConverter")
 local Base64 = require("./Base64")
 local Endpoint = require("./Endpoint")
+local Http = require("./Http")
 
 local ConvertWorker = {}
 
@@ -36,7 +37,7 @@ end
 local function post(endpoint: Endpoint.Endpoint, results)
 	local body = HttpService:JSONEncode(results)
 	for attempt = 1, 3 do
-		local ok = pcall(HttpService.PostAsync, HttpService, endpoint.base .. "/convert/result", body, Enum.HttpContentType.ApplicationJson, false, endpoint.headers)
+		local ok = pcall(Http.post, endpoint, "/convert/result", body)
 		if ok then return end
 		task.wait(attempt)
 	end
@@ -83,7 +84,7 @@ function ConvertWorker.start(endpoint: Endpoint.Endpoint, interval: number)
 
 	task.spawn(function()
 		while worker._running do
-			local ok, body = pcall(HttpService.GetAsync, HttpService, `{endpoint.base}/convert/next?max={MAX_JOBS_PER_POLL}`, false, endpoint.headers)
+			local ok, body = pcall(Http.get, endpoint, `/convert/next?max={MAX_JOBS_PER_POLL}`)
 
 			local handled = 0
 			if ok then

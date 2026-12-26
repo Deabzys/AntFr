@@ -1,5 +1,6 @@
 --!strict
 local Endpoint = require("../Endpoint")
+local Http = require("../Http")
 local UiLibrary = require("../../UiLibrary")
 
 local HttpService = game:GetService("HttpService")
@@ -45,7 +46,7 @@ return function(ui: UiLibrary.Ui, plugin: Plugin)
 			text = "Test connection",
 			onClick = function()
 				local endpoint = Endpoint.fromPlugin(plugin)
-				local reached, body = pcall(HttpService.GetAsync, HttpService, `{endpoint.base}/status`, true, endpoint.headers)
+				local reached, body = pcall(Http.get, endpoint, "/status")
 				local parsed, status = false, nil :: any
 				if reached then
 					parsed, status = pcall(HttpService.JSONDecode, HttpService, body)
@@ -55,7 +56,7 @@ return function(ui: UiLibrary.Ui, plugin: Plugin)
 				elseif reached then
 					ui:Notify("error", `Another program is answering at {endpoint.base}.`)
 				else
-					ui:Notify("error", `No answer at {endpoint.base}. Open AntFr.exe and check the port, host and token.`)
+					ui:Notify("error", Http.explain(endpoint, body))
 				end
 			end,
 		},

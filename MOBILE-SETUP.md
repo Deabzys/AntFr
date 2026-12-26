@@ -15,15 +15,17 @@ On the computer:
    access_token=pick-a-long-password
    ```
 3. Run `AntFr.exe`.
-4. Find the computer's Wi-Fi address, something like `192.168.1.20`. Type `ipconfig` in the Command Prompt to see it.
+4. Find the computer's name. Type `hostname` in the Command Prompt to see it.
 
 On the phone:
 
 5. Install `AntFr.rbxmx` in your Studio app for phones, such as Rustudio.
-6. In the plugin, open **Settings**. Put the computer's address in **Host** and the password in **Token**, pressing Enter after each.
+6. In the plugin, open **Settings**. Put the computer's name in **Host** and the password in **Token**, pressing Enter after each.
 7. Reupload as usual.
 
-If it can't connect, check that both devices are on the same Wi-Fi and that the computer's firewall allows AntFr.
+Use the name and not an address like `192.168.1.20`, because Studio refuses addresses of a local network. If the name isn't found, try it with `.local` at the end.
+
+If it still can't connect, check that both devices are on the same Wi-Fi and that the computer's firewall allows AntFr.
 
 ## Android without a computer
 

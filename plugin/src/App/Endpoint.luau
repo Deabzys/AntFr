@@ -5,7 +5,7 @@ local Endpoint = {}
 
 export type Endpoint = {
 	base: string, -- http://host:port
-	headers: { [string]: string }, -- sent with every request (carries the access token)
+	headers: { [string]: string }, -- the access token, or empty without one
 	label: string, -- "localhost" or the host, for messages
 }
 
@@ -21,7 +21,8 @@ function Endpoint.normalizeHost(raw: any): string
 	-- people paste whole addresses; keep just the host name or IP
 	host = host:gsub("^https?://", "")
 	host = host:gsub("/.*$", "")
-	if host == "" then return "localhost" end
+	-- Studio refuses the loopback addresses, but not the name
+	if host == "" or host == "127.0.0.1" or host == "::1" or host == "[::1]" then return "localhost" end
 	return host
 end
 

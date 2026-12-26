@@ -106,7 +106,7 @@ You need [Go](https://go.dev/dl/) 1.23 or newer and Python 3. On Windows, run `b
 
 ```
 go test ./...
-go build -trimpath -ldflags="-s -w -X main.CompatiblePluginVersion=1.5.1" -o dist/AntFr.exe ./cmd/assetreuploader
+go build -trimpath -ldflags="-s -w -X main.CompatiblePluginVersion=1.5.2" -o dist/AntFr.exe ./cmd/assetreuploader
 python tools/build_plugin.py
 ```
 

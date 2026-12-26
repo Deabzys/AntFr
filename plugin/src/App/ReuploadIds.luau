@@ -4,8 +4,8 @@ local Chunker = require("./Chunker")
 local Connection = require("./Connection")
 local ConvertWorker = require("./ConvertWorker")
 local Endpoint = require("./Endpoint")
+local Http = require("./Http")
 local retry = require("./Retry")
-local StatusCodes = require("./StatusCodes")
 local UiLibrary = require("../UiLibrary")
 
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -124,7 +124,7 @@ return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.F
     local endpoint = Endpoint.fromPlugin(plugin)
 
     local pollSeconds = 1
-    local settingsFetched, settingsBody = pcall(HttpService.GetAsync, HttpService, `{endpoint.base}/settings`, false, endpoint.headers)
+    local settingsFetched, settingsBody = pcall(Http.get, endpoint, "/settings")
     if settingsFetched then
         local decoded, settingsData = pcall(HttpService.JSONDecode, HttpService, settingsBody)
         if decoded and type(settingsData) == "table" and type(settingsData.settings) == "table" then
@@ -137,7 +137,7 @@ return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.F
 
     local connection, response = Connection.new(endpoint, pollSeconds)
     if not connection then
-        ui:Notify("error", `No answer at {endpoint.base}. Open AntFr.exe and check the Settings.`)
+        ui:Notify("error", Http.explain(endpoint, response))
         busy = false
         return
     end
@@ -210,9 +210,9 @@ return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.F
             return false
         end
 
-        local success, statusCode = connection:Send("/reupload", body)
+        local success, reply = connection:Send("/reupload", body)
         if not success then
-            local message: string = (StatusCodes :: any)[statusCode] or ("Couldn't send to AntFr: " .. statusCode)
+            local message = Http.explain(endpoint, reply)
             if chunkCount > 1 then
                 message = `Chunk {index} of {chunkCount} failed. {message}`
             end
@@ -268,7 +268,7 @@ return function(plugin: Plugin, ui: UiLibrary.Ui, filterOptions: AssetIdFilter.F
     -- The header mirrors the dashboard's count.
     task.spawn(function()
         while not finishing do
-            local fetched, body = pcall(HttpService.GetAsync, HttpService, `{endpoint.base}/status`, true, endpoint.headers)
+            local fetched, body = pcall(Http.get, endpoint, "/status")
             if fetched and not finishing then
                 local decoded, status = pcall(HttpService.JSONDecode, HttpService, body)
                 if decoded and type(status) == "table" and type(status.doneIds) == "number" and type(status.totalIds) == "number" then
